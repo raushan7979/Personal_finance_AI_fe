@@ -1,4 +1,8 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from langchain_groq import ChatGroq
 from langchain.tools import tool
 from langchain_core.prompts import PromptTemplate
@@ -94,8 +98,8 @@ Be logical and step-by-step in your reasoning.
 
 # Initialize LLM
 llm = ChatGroq(
-    model="llama-3.1-8b-instant",
-    api_key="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"
+   model="llama-3.1-8b-instant",
+   api_key=os.getenv("GROQ_API_KEY")
 )
 
 # Create agent

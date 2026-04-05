@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
 
-# Directly put your API key (for now)
-GROQ_API_KEY = "gsk_your_new_api_key_here"
+load_dotenv()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")

@@ -3,13 +3,18 @@ LangGraph Financial Chain-of-Thought ReAct Agent
 Pipeline: Gather Data -> Compute Metrics -> Compare Benchmarks -> Generate Advice
 Includes full error handling, structured output, and debug logging.
 """
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 import json
 import logging
 import traceback
 from datetime import datetime, timedelta
-from langchain.agents.factory import create_agent
 from langchain_groq import ChatGroq
 from langchain.tools import tool
+from langchain_classic.agents import create_tool_calling_agent, AgentExecutor
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from database.models import get_connection
 from services.finance_service import (
     get_user_balance, get_expenses_by_category,
@@ -26,7 +31,7 @@ logging.basicConfig(
 logger = logging.getLogger("langgraph_agent")
 
 DEMO_USER_ID = 1
-GROQ_API_KEY = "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"
+
 
 # ── Strict Financial Chain-of-Thought System Prompt ───────────────────────────
 FCOT_SYSTEM_PROMPT = """You are a Financial Chain-of-Thought (FCoT) Advisor AI powered by LangGraph.
@@ -315,6 +320,7 @@ def tool_check_affordability(amount: float, category: str = "") -> str:
 
 # ── Agent singleton ────────────────────────────────────────────────────────────
 _agent = None
+_agent_key = None
 
 TOOLS = [
     tool_get_income_expenses,
@@ -328,74 +334,57 @@ TOOLS = [
 
 
 def _get_agent():
-    global _agent
-    if _agent is None:
+    global _agent, _agent_key
+    current_key = os.getenv("GROQ_API_KEY")
+    if _agent is None or _agent_key != current_key:
+        if not current_key or not current_key.startswith("gsk_"):
+            raise ValueError("Invalid or missing GROQ_API_KEY.")
         llm = ChatGroq(
             model="llama-3.3-70b-versatile",
-            api_key=GROQ_API_KEY,
+            api_key=current_key,
             temperature=0.1,
             max_tokens=1500,
         )
-        _agent = create_agent(llm, TOOLS, system_prompt=FCOT_SYSTEM_PROMPT)
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", FCOT_SYSTEM_PROMPT),
+            MessagesPlaceholder("chat_history", optional=True),
+            ("human", "{input}"),
+            MessagesPlaceholder("agent_scratchpad"),
+        ])
+        agent = create_tool_calling_agent(llm, TOOLS, prompt)
+        _agent = AgentExecutor(agent=agent, tools=TOOLS, verbose=True, max_iterations=10)
+        _agent_key = current_key
         logger.info("LangGraph agent initialised with %d tools", len(TOOLS))
     return _agent
 
 
 # ── Public entry point ─────────────────────────────────────────────────────────
 def run_langgraph_agent(question: str) -> dict:
-    """
-    Run the Financial Chain-of-Thought LangGraph agent.
-    Returns structured result with answer, tool trace, and step count.
-    """
     logger.info("=== NEW QUERY: %s ===", question)
-    agent = _get_agent()
+    try:
+        agent = _get_agent()
+    except ValueError as e:
+        return {"question": question, "answer": str(e), "tool_calls": [], "steps_executed": 0, "error": str(e)}
 
     try:
-        result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+        result = agent.invoke({"input": question})
     except Exception as e:
         logger.error("Agent invoke failed: %s", traceback.format_exc())
         return {"question": question, "answer": f"Agent error: {str(e)}",
                 "tool_calls": [], "steps_executed": 0, "error": str(e)}
 
-    messages = result.get("messages", [])
-    final_answer = ""
-    tool_trace = []
-
-    for msg in messages:
-        msg_type = type(msg).__name__
-        content = getattr(msg, "content", "") or ""
-
-        if msg_type == "AIMessage":
-            tcs = getattr(msg, "tool_calls", []) or []
-            for tc in tcs:
-                tool_trace.append({
-                    "tool": tc.get("name", ""),
-                    "args": tc.get("args", {}),
-                    "result": None
-                })
-            if content and not tcs:
-                final_answer = content
-
-        elif msg_type == "ToolMessage":
-            if tool_trace:
-                try:
-                    tool_trace[-1]["result"] = json.loads(content)
-                except Exception:
-                    tool_trace[-1]["result"] = content
-
-    # Last AIMessage with content is the final answer
-    for msg in reversed(messages):
-        if type(msg).__name__ == "AIMessage":
-            c = getattr(msg, "content", "") or ""
-            if c:
-                final_answer = c
-                break
+    final_answer = result.get("output", "No answer generated.")
+    intermediate = result.get("intermediate_steps", [])
+    tool_trace = [
+        {"tool": step[0].tool, "args": step[0].tool_input, "result": step[1]}
+        for step in intermediate
+    ]
 
     logger.info("Steps executed: %d | Answer[:200]: %s", len(tool_trace), final_answer[:200])
 
     return {
         "question": question,
-        "answer": final_answer or "No answer generated.",
+        "answer": final_answer,
         "tool_calls": tool_trace,
         "steps_executed": len(tool_trace),
     }

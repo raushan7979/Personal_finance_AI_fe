@@ -1,22 +1,17 @@
 import os
 import time
+from dotenv import load_dotenv
 from groq import Groq
 
-# Prefer environment variable for security; fallback to hardcoded for local tests
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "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")
+load_dotenv(override=True)
 
-client = None
-
-# Global conversation history for chat
 conversation_history = []
 
 def get_groq_client():
-    global client
-    if client is None:
-        if not GROQ_API_KEY:
-            raise ValueError("Groq API key missing: set GROQ_API_KEY environment variable.")
-        client = Groq(api_key=GROQ_API_KEY)
-    return client
+    key = os.getenv("GROQ_API_KEY")
+    if not key or not key.startswith("gsk_"):
+        raise ValueError("Invalid or missing GROQ_API_KEY.")
+    return Groq(api_key=key)
 
 
 def ask_ai(prompt, system_message="You are a smart financial advisor."):

@@ -1,4 +1,6 @@
 import sys, os
+sys.stdout.reconfigure(encoding='utf-8')
+sys.stderr.reconfigure(encoding='utf-8')
 from flask import Flask
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 

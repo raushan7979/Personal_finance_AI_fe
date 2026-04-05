@@ -101,7 +101,7 @@ def analyze_behavior(user_id):
     avg_weekday_day = round(weekday_total / max(weekday_count, 1), 2)
     weekend_pct = round((weekend_total / total_spent * 100) if total_spent > 0 else 0, 1)
 
-    if avg_weekend_day > avg_weekday_day * 1.3:
+    if avg_weekday_day > 0 and avg_weekend_day > avg_weekday_day * 1.3:
         diff_pct = round((avg_weekend_day - avg_weekday_day) / avg_weekday_day * 100, 1)
         patterns.append({
             "type": "weekend_overspending",
@@ -151,7 +151,7 @@ def analyze_behavior(user_id):
     if len(months) >= 2:
         last = monthly_totals[months[-1]]
         prev = monthly_totals[months[-2]]
-        if prev > 0:
+        if prev > 0 and last > 0:
             mom_change = round((last - prev) / prev * 100, 1)
             if abs(mom_change) > 15:
                 direction = "increased" if mom_change > 0 else "decreased"

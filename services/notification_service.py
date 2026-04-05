@@ -36,10 +36,10 @@ def _send_email(subject: str, html_body: str) -> bool:
             server.ehlo()
             server.login(SMTP_USER, SMTP_PASS)
             server.sendmail(SMTP_USER, ALERT_EMAIL, msg.as_string())
-        print(f"[Email] ✅ Sent to {ALERT_EMAIL}: {subject}")
+        print(f"[Email] OK Sent to {ALERT_EMAIL}: {subject}")
         return True
     except Exception as e:
-        print(f"[Email] ❌ Failed: {e}")
+        print(f"[Email] FAILED: {e}")
         return False
 
 
@@ -149,7 +149,7 @@ def reset_overspend_counter():
     _overspend_email_count = 0
 
 
-    """Send Web Push notification to all subscribed clients."""
+def _send_push(title: str, body: str, url: str = "http://localhost:5000") -> dict:
     if not _push_subscriptions:
         return {"sent": 0, "reason": "No push subscribers"}
     try:

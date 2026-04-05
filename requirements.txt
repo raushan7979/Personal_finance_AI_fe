@@ -1,0 +1,8 @@
+flask
+pandas
+groq
+reportlab
+langchain
+langchain-groq
+langgraph
+pywebpush

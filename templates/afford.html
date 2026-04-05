@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Can I Afford This? - FinanceAI</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            color:white; min-height:100vh; padding:30px 20px;
+        }
+        .navbar {
+            display:flex; justify-content:space-between; align-items:center;
+            margin-bottom:30px; padding-bottom:16px;
+            border-bottom:1px solid rgba(0,255,200,0.2);
+        }
+        .brand { font-size:1.3em; font-weight:bold; color:#00ffd5; }
+        .nav-links { display:flex; gap:12px; flex-wrap:wrap; }
+        .nav-links a {
+            color:#00ffd5; text-decoration:none; font-size:0.88em;
+            padding:6px 12px; border-radius:6px;
+            border:1px solid rgba(0,255,200,0.3); transition:all 0.2s;
+        }
+        .nav-links a:hover { background:rgba(0,255,200,0.15); }
+        .nav-links a.active { background:#f7971e; color:#0f2027; border-color:#f7971e; font-weight:bold; }
+
+        .page-header { text-align:center; margin-bottom:32px; }
+        .page-header h1 { font-size:2.2em; color:#ffd200; margin-bottom:8px; }
+        .page-header p { color:#b0b0b0; font-size:1em; }
+
+        .form-card {
+            background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,210,0,0.3);
+            border-radius:14px; padding:28px; max-width:600px;
+            margin:0 auto 28px;
+        }
+        .form-card h3 { color:#ffd200; margin-bottom:18px; font-size:1.1em; }
+        .form-row { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+        .form-group { flex:1; min-width:180px; }
+        .form-group label { display:block; color:#00ffd5; font-size:0.85em; font-weight:bold; margin-bottom:6px; }
+        .form-group input, .form-group select {
+            width:100%; padding:11px 14px;
+            background:rgba(0,0,0,0.4); border:1px solid rgba(0,255,200,0.4);
+            border-radius:7px; color:white; font-size:0.95em;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline:none; border-color:#00ffd5;
+            box-shadow:0 0 8px rgba(0,255,200,0.2);
+        }
+        .form-group select option { background:#0f2027; }
+        .btn-check {
+            width:100%; padding:13px; margin-top:6px;
+            background:linear-gradient(135deg,#f7971e,#ffd200);
+            color:#0f2027; border:none; border-radius:8px;
+            font-weight:bold; font-size:1.05em; cursor:pointer; transition:all 0.2s;
+        }
+        .btn-check:hover { transform:translateY(-2px); box-shadow:0 4px 15px rgba(255,210,0,0.4); }
+        .btn-check:disabled { background:#555; color:#999; cursor:not-allowed; transform:none; }
+        #check_status { text-align:center; margin-top:10px; font-size:0.88em; min-height:20px; }
+
+        /* Result section */
+        #result_section { display:none; max-width:700px; margin:0 auto; }
+
+        .verdict-card {
+            border-radius:14px; padding:28px; text-align:center; margin-bottom:20px;
+        }
+        .verdict-yes { background:rgba(0,255,100,0.1); border:2px solid #00ff64; }
+        .verdict-no  { background:rgba(255,68,68,0.1);  border:2px solid #ff4444; }
+        .verdict-unknown { background:rgba(255,204,0,0.1); border:2px solid #ffcc00; }
+
+        .verdict-label { font-size:3em; font-weight:bold; margin-bottom:8px; }
+        .verdict-yes .verdict-label { color:#00ff64; }
+        .verdict-no  .verdict-label { color:#ff4444; }
+        .verdict-unknown .verdict-label { color:#ffcc00; }
+        .verdict-reason { color:#e0e0e0; font-size:1em; line-height:1.6; }
+
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
+        .stat-card {
+            background:rgba(255,255,255,0.05); border-radius:12px;
+            padding:16px; border:1px solid rgba(255,255,255,0.1); text-align:center;
+        }
+        .stat-card .lbl { color:#b0b0b0; font-size:0.82em; margin-bottom:6px; }
+        .stat-card .val { font-size:1.6em; font-weight:bold; color:#00ffd5; }
+        .stat-card .val.warn { color:#ffcc00; }
+        .stat-card .val.danger { color:#ff4444; }
+
+        .info-card {
+            background:rgba(255,255,255,0.05); border-radius:12px;
+            padding:20px; border:1px solid rgba(255,255,255,0.1); margin-bottom:16px;
+        }
+        .info-card h4 { color:#ffd200; margin-bottom:12px; font-size:0.95em; }
+
+        .impact-row {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.07);
+            font-size:0.9em;
+        }
+        .impact-row:last-child { border-bottom:none; }
+        .impact-row .lbl { color:#b0b0b0; }
+        .impact-row .val { color:#e0e0e0; font-weight:bold; }
+
+        .ai-box {
+            background:rgba(0,255,200,0.06); border-left:3px solid #00ffd5;
+            border-radius:8px; padding:16px; color:#e0e0e0;
+            line-height:1.85; font-size:0.92em; white-space:pre-wrap;
+        }
+
+        .budget-highlight {
+            background:rgba(247,151,30,0.12); border:1px solid rgba(247,151,30,0.4);
+            border-radius:10px; padding:16px; text-align:center; margin-bottom:16px;
+        }
+        .budget-highlight .lbl { color:#b0b0b0; font-size:0.85em; margin-bottom:6px; }
+        .budget-highlight .val { font-size:2em; font-weight:bold; color:#ffd200; }
+
+        .preset-btns { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; justify-content:center; }
+        .preset-btn {
+            padding:7px 14px; background:rgba(255,210,0,0.1);
+            border:1px solid rgba(255,210,0,0.35); color:#ffd200;
+            border-radius:6px; cursor:pointer; font-size:0.82em; transition:all 0.2s;
+        }
+        .preset-btn:hover { background:rgba(255,210,0,0.2); }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="brand">&#128176; FinanceAI</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/input">Input Data</a>
+        <a href="/features">Advanced Features</a>
+        <a href="/afford" class="active">&#129300; Can I Afford This?</a>
+    </div>
+</div>
+
+<div class="page-header">
+    <h1>&#129300; Can I Afford This?</h1>
+    <p>Enter what you want to buy — we check your salary, spending &amp; savings and give you an instant verdict.</p>
+</div>
+
+<!-- Preset examples -->
+<div class="preset-btns">
+    <button class="preset-btn" onclick="setPreset('iPhone 15',80000,'one-time')">&#128241; iPhone 15 — Rs.80,000</button>
+    <button class="preset-btn" onclick="setPreset('New Laptop',60000,'one-time')">&#128187; Laptop — Rs.60,000</button>
+    <button class="preset-btn" onclick="setPreset('Netflix Subscription',649,'monthly')">&#127909; Netflix — Rs.649/mo</button>
+    <button class="preset-btn" onclick="setPreset('Vacation Trip',25000,'one-time')">&#9992; Vacation — Rs.25,000</button>
+    <button class="preset-btn" onclick="setPreset('Gym Membership',2000,'monthly')">&#127947; Gym — Rs.2,000/mo</button>
+</div>
+
+<!-- Input form -->
+<div class="form-card">
+    <h3>&#128269; Check Affordability</h3>
+    <div class="form-row">
+        <div class="form-group" style="flex:2;">
+            <label>What do you want to buy?</label>
+            <input id="item_name" type="text" placeholder="e.g. New Phone, Vacation, Netflix">
+        </div>
+        <div class="form-group">
+            <label>Cost (Rs.)</label>
+            <input id="item_cost" type="number" min="1" step="1" placeholder="e.g. 20000">
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Purchase Type</label>
+            <select id="purchase_type">
+                <option value="one-time">One-time purchase</option>
+                <option value="monthly">Monthly recurring</option>
+            </select>
+        </div>
+    </div>
+    <button class="btn-check" id="check_btn" onclick="checkAfford()">&#9889; Check Now</button>
+    <div id="check_status"></div>
+</div>
+
+<!-- Result -->
+<div id="result_section">
+
+    <!-- Verdict -->
+    <div id="verdict_card" class="verdict-card">
+        <div class="verdict-label" id="verdict_label"></div>
+        <div class="verdict-reason" id="verdict_reason"></div>
+    </div>
+
+    <!-- Financial snapshot -->
+    <div class="grid" id="fin_grid"></div>
+
+    <!-- Impact + Safe budget -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div class="info-card">
+            <h4>&#128200; Financial Impact</h4>
+            <div id="impact_rows"></div>
+        </div>
+        <div class="budget-highlight">
+            <div class="lbl">&#128161; Suggested Safe Budget</div>
+            <div class="val" id="safe_budget"></div>
+            <div style="color:#b0b0b0;font-size:0.82em;margin-top:6px;" id="safe_budget_note"></div>
+        </div>
+    </div>
+
+    <!-- AI advice -->
+    <div class="info-card">
+        <h4>&#129302; AI Financial Advice</h4>
+        <div class="ai-box" id="ai_advice"></div>
+    </div>
+
+</div>
+
+<script>
+function setPreset(name, cost, type) {
+    document.getElementById('item_name').value = name;
+    document.getElementById('item_cost').value = cost;
+    document.getElementById('purchase_type').value = type;
+}
+
+function checkAfford() {
+    const name = document.getElementById('item_name').value.trim();
+    const cost = parseFloat(document.getElementById('item_cost').value);
+    const type = document.getElementById('purchase_type').value;
+    const status = document.getElementById('check_status');
+    const btn = document.getElementById('check_btn');
+
+    if (!name || !cost || cost <= 0) {
+        status.innerHTML = '<span style="color:#ff9999;">Please enter item name and cost.</span>';
+        return;
+    }
+
+    btn.disabled = true;
+    status.innerHTML = '<span style="color:#ffcc00;">&#9203; Analysing your finances...</span>';
+    document.getElementById('result_section').style.display = 'none';
+
+    fetch('/api/afford', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({item_name: name, item_cost: cost, purchase_type: type})
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        if (!data.success) {
+            status.innerHTML = `<span style="color:#ff9999;">&#10060; ${data.message}</span>`;
+            return;
+        }
+        status.innerHTML = '';
+        renderResult(data.data);
+    })
+    .catch(e => {
+        btn.disabled = false;
+        status.innerHTML = `<span style="color:#ff9999;">&#10060; ${e.message}</span>`;
+    });
+}
+
+function renderResult(d) {
+    document.getElementById('result_section').style.display = 'block';
+    document.getElementById('result_section').scrollIntoView({behavior:'smooth', block:'start'});
+
+    // Verdict card
+    const vc = document.getElementById('verdict_card');
+    vc.className = 'verdict-card verdict-' + d.verdict.toLowerCase();
+    const icons = {YES: '&#9989;', NO: '&#10060;', UNKNOWN: '&#10067;'};
+    document.getElementById('verdict_label').innerHTML = icons[d.verdict] + ' ' + d.verdict;
+    document.getElementById('verdict_reason').textContent = d.reason;
+
+    // Financial snapshot
+    const fin = d.financials;
+    const rateColor = fin.new_savings_rate >= 20 ? '#00ffd5' : fin.new_savings_rate >= 10 ? '#ffcc00' : '#ff4444';
+    document.getElementById('fin_grid').innerHTML = `
+        <div class="stat-card"><div class="lbl">Monthly Income</div><div class="val">Rs.${fin.income.toLocaleString()}</div></div>
+        <div class="stat-card"><div class="lbl">Monthly Expenses</div><div class="val">Rs.${fin.expenses.toLocaleString()}</div></div>
+        <div class="stat-card"><div class="lbl">Monthly Savings</div><div class="val">Rs.${fin.savings.toLocaleString()}</div></div>
+        <div class="stat-card"><div class="lbl">Total Balance</div><div class="val">Rs.${fin.balance.toLocaleString()}</div></div>
+        <div class="stat-card"><div class="lbl">Current Savings Rate</div><div class="val">${fin.savings_rate}%</div></div>
+        <div class="stat-card"><div class="lbl">Cost % of Income</div><div class="val ${fin.cost_pct_of_income > 30 ? 'danger' : fin.cost_pct_of_income > 15 ? 'warn' : ''}">${fin.cost_pct_of_income}%</div></div>
+    `;
+
+    // Impact
+    const imp = d.impact;
+    const rows = [];
+    if (imp.monthly > 0) rows.push(['Monthly cost', `Rs.${imp.monthly.toLocaleString()}`]);
+    rows.push(['Annual cost', `Rs.${imp.annual.toLocaleString()}`]);
+    if (d.purchase_type === 'monthly') {
+        rows.push(['New savings rate', `<span style="color:${rateColor}">${fin.new_savings_rate}%</span>`]);
+    } else {
+        rows.push(['Balance after purchase', `Rs.${(fin.balance - d.item_cost).toLocaleString()}`]);
+    }
+    document.getElementById('impact_rows').innerHTML = rows.map(([l, v]) =>
+        `<div class="impact-row"><span class="lbl">${l}</span><span class="val">${v}</span></div>`
+    ).join('');
+
+    // Safe budget
+    document.getElementById('safe_budget').textContent = `Rs.${d.suggested_safe_budget.toLocaleString()}`;
+    document.getElementById('safe_budget_note').textContent =
+        d.purchase_type === 'monthly'
+            ? 'Max monthly amount that keeps savings rate ≥ 20%'
+            : '50% of your monthly savings — comfortable one-time spend';
+
+    // AI advice
+    document.getElementById('ai_advice').textContent = d.ai_advice;
+}
+
+// Allow Enter key
+document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement.id !== 'item_name') return;
+    if (e.key === 'Enter') checkAfford();
+});
+</script>
+</body>
+</html>

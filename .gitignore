@@ -1,0 +1,183 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+ENV/
+
+# VS Code
+.vscode/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Environment Variables
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+
+# Database
+*.sqlite3
+*.db
+
+# Cache
+.cache/
+.pytest_cache/
+
+# Flask
+instance/
+.webassets-cache
+
+# Node (if using frontend)
+node_modules/
+npm-debug.log*
+
+# Compiled files
+*.exe
+*.dll
+*.o
+*.out
+
+# AI / Model Files
+*.h5
+*.pt
+*.pth
+*.onnx
+models/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Zip files
+*.zip
+*.rar
+
+# Coverage
+.coverage
+htmlcov/
+
+# PyCharm
+.idea/
+
+# Mac
+.AppleDouble
+.LSOverride
+
+# Windows
+ehthumbs.db
+Desktop.ini
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+ENV/
+
+# VS Code
+.vscode/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Environment Variables
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+
+# Database
+*.sqlite3
+*.db
+
+# Cache
+.cache/
+.pytest_cache/
+
+# Flask
+instance/
+.webassets-cache
+
+# Node (if using frontend)
+node_modules/
+npm-debug.log*
+
+# Compiled files
+*.exe
+*.dll
+*.o
+*.out
+
+# AI / Model Files
+*.h5
+*.pt
+*.pth
+*.onnx
+models/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Zip files
+*.zip
+*.rar
+
+# Coverage
+.coverage
+htmlcov/
+
+# PyCharm
+.idea/
+
+# Mac
+.AppleDouble
+.LSOverride
+
+# Windows
+ehthumbs.db
+Desktop.ini
+s

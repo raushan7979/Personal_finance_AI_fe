@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LangGraph Agent - FinanceAI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(0,255,200,0.2);
+        }
+        .navbar .brand { font-size: 1.3em; font-weight: bold; color: #00ffd5; }
+        .navbar .nav-links { display: flex; gap: 16px; }
+        .navbar a {
+            color: #00ffd5; text-decoration: none; font-size: 0.9em;
+            padding: 6px 14px; border-radius: 6px;
+            border: 1px solid rgba(0,255,200,0.3);
+            transition: all 0.2s;
+        }
+        .navbar a:hover { background: rgba(0,255,200,0.15); }
+        .navbar a.active { background: #00ffd5; color: #0f2027; font-weight: bold; }
+
+        .page-header { text-align: center; margin-bottom: 30px; }
+        .page-header h1 { font-size: 2.2em; color: #00ffd5; margin-bottom: 8px; }
+        .page-header p { color: #b0b0b0; font-size: 1em; }
+
+        .pipeline-banner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            padding: 14px 20px;
+            background: rgba(0,255,200,0.05);
+            border: 1px solid rgba(0,255,200,0.2);
+            border-radius: 12px;
+        }
+        .pipe-step {
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: rgba(0,255,200,0.08);
+            border: 1px solid rgba(0,255,200,0.3);
+            color: #b0b0b0;
+            font-size: 0.82em;
+            font-weight: bold;
+            transition: all 0.35s;
+        }
+        .pipe-step.done {
+            background: rgba(0,255,200,0.2);
+            border-color: #00ffd5;
+            color: #00ffd5;
+            box-shadow: 0 0 8px rgba(0,255,200,0.25);
+        }
+        .pipe-arrow { color: #00ffd5; font-size: 1.1em; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid rgba(0,255,200,0.2);
+            box-shadow: 0 0 18px rgba(0,255,200,0.08);
+        }
+        .card h3 {
+            color: #00ffd5;
+            margin-bottom: 14px;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-full { grid-column: 1 / -1; }
+
+        .preset-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .preset-btn {
+            padding: 6px 13px;
+            background: rgba(0,255,200,0.12);
+            border: 1px solid rgba(0,255,200,0.35);
+            color: #00ffd5;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover { background: rgba(0,255,200,0.22); }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #00ffd5;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95em;
+            resize: vertical;
+            font-family: inherit;
+        }
+        textarea:focus { outline: none; box-shadow: 0 0 10px rgba(0,255,200,0.2); }
+
+        .run-row { display: flex; gap: 12px; align-items: flex-end; margin-top: 12px; }
+        .run-row textarea { flex: 1; }
+
+        .btn-run {
+            padding: 12px 22px;
+            background: #00ffd5;
+            color: #0f2027;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .btn-run:hover { background: #00c9aa; transform: translateY(-1px); }
+        .btn-run:disabled { background: #555; color: #999; cursor: not-allowed; transform: none; }
+
+        #lg_status { margin-top: 10px; font-size: 0.88em; min-height: 20px; }
+
+        .tool-row {
+            background: rgba(0,0,0,0.3);
+            border-left: 3px solid #00ffd5;
+            border-radius: 6px;
+            padding: 9px 13px;
+            margin: 6px 0;
+            font-size: 0.84em;
+        }
+        .tool-name { color: #00ffd5; font-weight: bold; margin-bottom: 3px; }
+        .tool-result {
+            color: #b0b0b0;
+            font-family: monospace;
+            font-size: 0.87em;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .answer-box {
+            color: #e0e0e0;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            font-size: 0.93em;
+        }
+
+        .badge {
+            font-size: 0.7em;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: rgba(0,255,200,0.15);
+            color: #00ffd5;
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        .info-box {
+            background: rgba(0,255,200,0.05);
+            border: 1px solid rgba(0,255,200,0.2);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            font-size: 0.88em;
+            color: #b0b0b0;
+            line-height: 1.7;
+        }
+        .info-box strong { color: #00ffd5; }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 8px;
+        }
+        .tool-chip {
+            padding: 7px 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(0,255,200,0.2);
+            border-radius: 6px;
+            font-size: 0.8em;
+            color: #b0b0b0;
+        }
+        .tool-chip span { color: #00ffd5; font-weight: bold; display: block; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <div class="brand">&#128176; FinanceAI</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/input">Input Data</a>
+        <a href="/chat">Chat with AI</a>
+        <a href="/features">Advanced Features</a>
+        <a href="/langgraph" class="active">&#129302; LangGraph Agent</a>
+    </div>
+</div>
+
+<!-- Page header -->
+<div class="page-header">
+    <h1>&#129302; LangGraph Financial Agent</h1>
+    <p>Financial Chain-of-Thought reasoning &mdash; powered by LangGraph ReAct</p>
+</div>
+
+<!-- Pipeline banner -->
+<div class="pipeline-banner">
+    <div class="pipe-step" id="ps_gather">&#128202; Gather Data</div>
+    <div class="pipe-arrow">&rarr;</div>
+    <div class="pipe-step" id="ps_compute">&#129518; Compute Metrics</div>
+    <div class="pipe-arrow">&rarr;</div>
+    <div class="pipe-step" id="ps_bench">&#127919; Compare Benchmarks</div>
+    <div class="pipe-arrow">&rarr;</div>
+    <div class="pipe-step" id="ps_advice">&#128161; Generate Advice</div>
+</div>
+
+<div class="grid">
+
+    <!-- Query card -->
+    <div class="card card-full">
+        <h3>&#9889; Ask the Agent</h3>
+
+        <div class="info-box">
+            The agent <strong>dynamically selects tools</strong>, reads live data from your database,
+            computes metrics, benchmarks them against financial standards, and returns grounded advice.
+            All steps are logged to <strong>agent_debug.log</strong>.
+        </div>
+
+        <div class="preset-btns">
+            <button class="preset-btn" onclick="setQ('What is my current financial health? Give me a full analysis.')">&#128200; Full Health Check</button>
+            <button class="preset-btn" onclick="setQ('What is my savings rate this month and how does it compare to benchmarks?')">&#128176; Savings Rate</button>
+            <button class="preset-btn" onclick="setQ('Which spending categories are over their recommended limits?')">&#9888; Over-Budget Categories</button>
+            <button class="preset-btn" onclick="setQ('Show me my spending trends over the last 3 months.')">&#128197; Spending Trends</button>
+            <button class="preset-btn" onclick="setQ('Can I afford a Rs.5000 vacation purchase?')">&#128722; Affordability Check</button>
+            <button class="preset-btn" onclick="setQ('Compare my current month expenses to my budget limits.')">&#127919; Budget vs Actual</button>
+        </div>
+
+        <div class="run-row">
+            <textarea id="lg_question" rows="2"
+                placeholder="e.g. Can I afford a Rs.5000 vacation? Check my balance and budget first."></textarea>
+            <button class="btn-run" id="run_btn" onclick="runAgent()">&#9889; Run Agent</button>
+        </div>
+        <div id="lg_status"></div>
+    </div>
+
+    <!-- Trace card -->
+    <div class="card" id="trace_card" style="display:none;">
+        <h3>&#128270; Reasoning Trace <span class="badge" id="steps_badge"></span></h3>
+        <div id="tool_calls"></div>
+    </div>
+
+    <!-- Answer card -->
+    <div class="card" id="answer_card" style="display:none;">
+        <h3>&#128161; Agent Answer</h3>
+        <div class="answer-box" id="lg_answer"></div>
+    </div>
+
+    <!-- Tools reference card -->
+    <div class="card">
+        <h3>&#128295; Available Tools</h3>
+        <div class="tools-grid">
+            <div class="tool-chip"><span>&#128202; Income &amp; Expenses</span>Current month totals</div>
+            <div class="tool-chip"><span>&#127811; Category Breakdown</span>Expenses by category</div>
+            <div class="tool-chip"><span>&#128176; Balance Summary</span>All-time running balance</div>
+            <div class="tool-chip"><span>&#129518; Savings Rate</span>Rate + benchmark grade</div>
+            <div class="tool-chip"><span>&#127919; Budget vs Actual</span>Limits vs spending</div>
+            <div class="tool-chip"><span>&#128197; Spending Trends</span>3-month MoM trends</div>
+            <div class="tool-chip"><span>&#128722; Affordability</span>Balance + budget check</div>
+        </div>
+    </div>
+
+    <!-- Benchmarks reference card -->
+    <div class="card">
+        <h3>&#127919; Financial Benchmarks</h3>
+        <div style="font-size:0.85em; line-height:2;">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,255,200,0.1);padding:4px 0;">
+                <span style="color:#b0b0b0;">Savings Rate</span>
+                <span><span style="color:#00ffd5;">&#8805;30%</span> Excellent &nbsp; <span style="color:#ffcc00;">&#8805;20%</span> Good &nbsp; <span style="color:#ff9999;">&lt;10%</span> Poor</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,255,200,0.1);padding:4px 0;">
+                <span style="color:#b0b0b0;">Rent / EMI</span>
+                <span style="color:#00ffd5;">Max 30% of income</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,255,200,0.1);padding:4px 0;">
+                <span style="color:#b0b0b0;">Food</span>
+                <span style="color:#00ffd5;">Max 15% of income</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,255,200,0.1);padding:4px 0;">
+                <span style="color:#b0b0b0;">Transport</span>
+                <span style="color:#00ffd5;">Max 10% of income</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;">
+                <span style="color:#b0b0b0;">Entertainment</span>
+                <span style="color:#00ffd5;">Max 5% of income</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const TOOL_STEP = {
+    tool_get_income_expenses: 'ps_gather',
+    tool_category_breakdown:  'ps_gather',
+    tool_balance_summary:     'ps_gather',
+    tool_spending_trends:     'ps_gather',
+    tool_savings_rate:        'ps_compute',
+    tool_budget_vs_actual:    'ps_compute',
+    tool_check_affordability: 'ps_compute'
+};
+const TOOL_LABEL = {
+    tool_get_income_expenses: '&#128202; Income &amp; Expenses',
+    tool_category_breakdown:  '&#127811; Category Breakdown',
+    tool_balance_summary:     '&#128176; Balance Summary',
+    tool_savings_rate:        '&#129518; Savings Rate',
+    tool_budget_vs_actual:    '&#127919; Budget vs Actual',
+    tool_spending_trends:     '&#128197; Spending Trends',
+    tool_check_affordability: '&#128722; Affordability Check'
+};
+
+function setQ(q) { document.getElementById('lg_question').value = q; }
+
+function runAgent() {
+    const q = (document.getElementById('lg_question').value || '').trim();
+    const status = document.getElementById('lg_status');
+    if (!q) { status.innerHTML = '<span style="color:#ff9999;">Please enter a question.</span>'; return; }
+
+    // Reset UI
+    status.innerHTML = '<span style="color:#ffcc00;">&#9203; Agent reasoning... (5-15s)</span>';
+    document.getElementById('run_btn').disabled = true;
+    ['ps_gather','ps_compute','ps_bench','ps_advice'].forEach(id => {
+        document.getElementById(id).classList.remove('done');
+    });
+    document.getElementById('trace_card').style.display = 'none';
+    document.getElementById('answer_card').style.display = 'none';
+
+    fetch('/ai/langgraph', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({question: q})
+    })
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById('run_btn').disabled = false;
+        if (!data.success) {
+            status.innerHTML = `<span style="color:#ff9999;">&#10060; ${data.message}</span>`;
+            return;
+        }
+        status.innerHTML = `<span style="color:#00ffd5;">&#10003; Done &mdash; ${data.data.steps_executed} tool call(s) executed</span>`;
+        renderResult(data.data);
+    })
+    .catch(e => {
+        document.getElementById('run_btn').disabled = false;
+        status.innerHTML = `<span style="color:#ff9999;">&#10060; ${e.message}</span>`;
+    });
+}
+
+function renderResult(result) {
+    // Mark pipeline steps
+    const stepsHit = new Set();
+    (result.tool_calls || []).forEach(tc => {
+        const s = TOOL_STEP[tc.tool];
+        if (s) stepsHit.add(s);
+    });
+    if (result.steps_executed > 0) { stepsHit.add('ps_gather'); stepsHit.add('ps_compute'); }
+    if (result.answer) { stepsHit.add('ps_bench'); stepsHit.add('ps_advice'); }
+    ['ps_gather','ps_compute','ps_bench','ps_advice'].forEach(id => {
+        if (stepsHit.has(id)) document.getElementById(id).classList.add('done');
+    });
+
+    // Trace card
+    document.getElementById('trace_card').style.display = 'block';
+    document.getElementById('steps_badge').textContent = result.steps_executed + ' tool calls';
+    document.getElementById('tool_calls').innerHTML = (result.tool_calls || []).map((tc, i) => {
+        const label = TOOL_LABEL[tc.tool] || tc.tool;
+        let resStr = '';
+        if (tc.result) {
+            try { resStr = JSON.stringify(tc.result, null, 2); } catch(e) { resStr = String(tc.result); }
+            if (resStr.length > 350) resStr = resStr.slice(0, 350) + '...';
+        }
+        return `<div class="tool-row">
+            <div class="tool-name">${i+1}. ${label}</div>
+            ${resStr ? `<div class="tool-result">${resStr}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    // Answer card
+    document.getElementById('answer_card').style.display = 'block';
+    const formatted = (result.answer || 'No answer generated.')
+        .replace(/(STEP\s*\d[^\n]*)/g, '<strong style="color:#00ffd5;">$1</strong>');
+    document.getElementById('lg_answer').innerHTML = formatted;
+}
+
+// Allow Enter+Ctrl to submit
+document.getElementById('lg_question').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.ctrlKey) runAgent();
+});
+</script>
+
+</body>
+</html>

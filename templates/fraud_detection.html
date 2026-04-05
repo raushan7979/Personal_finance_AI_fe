@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fraud Detection - FinanceAI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255,68,68,0.3);
+        }
+        .navbar .brand { font-size: 1.3em; font-weight: bold; color: #00ffd5; }
+        .navbar .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
+        .navbar a {
+            color: #00ffd5; text-decoration: none; font-size: 0.88em;
+            padding: 6px 12px; border-radius: 6px;
+            border: 1px solid rgba(0,255,200,0.3);
+            transition: all 0.2s;
+        }
+        .navbar a:hover { background: rgba(0,255,200,0.15); }
+        .navbar a.active { background: #ff4444; color: white; border-color: #ff4444; }
+
+        .page-header { text-align: center; margin-bottom: 28px; }
+        .page-header h1 { font-size: 2.2em; color: #ff6b6b; margin-bottom: 8px; }
+        .page-header p { color: #b0b0b0; font-size: 1em; }
+
+        .scan-banner {
+            background: rgba(255,68,68,0.08);
+            border: 1px solid rgba(255,68,68,0.3);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .scan-banner p { color: #b0b0b0; font-size: 0.9em; max-width: 600px; line-height: 1.6; }
+        .btn-scan {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .btn-scan:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,68,68,0.4); }
+        .btn-scan:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        .stat-card .label { color: #b0b0b0; font-size: 0.85em; margin-bottom: 8px; }
+        .stat-card .value { font-size: 2em; font-weight: bold; }
+        .stat-card.danger .value { color: #ff4444; }
+        .stat-card.warn .value { color: #ffcc00; }
+        .stat-card.safe .value { color: #00ffd5; }
+        .stat-card.info .value { color: #36a2eb; }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 14px;
+            padding: 22px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        .card h3 { color: #ff6b6b; margin-bottom: 14px; font-size: 1.05em; display: flex; align-items: center; gap: 8px; }
+
+        .ai-box {
+            background: rgba(255,68,68,0.07);
+            border-left: 3px solid #ff4444;
+            border-radius: 8px;
+            padding: 14px 18px;
+            color: #e0e0e0;
+            line-height: 1.8;
+            font-size: 0.93em;
+        }
+
+        .anomaly-item {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .anomaly-item.high { border-left: 4px solid #ff4444; }
+        .anomaly-item.medium { border-left: 4px solid #ffcc00; }
+        .anomaly-item.low { border-left: 4px solid #36a2eb; }
+
+        .anomaly-info { flex: 1; }
+        .anomaly-desc { font-weight: bold; color: #e0e0e0; margin-bottom: 4px; }
+        .anomaly-reason { color: #b0b0b0; font-size: 0.85em; }
+        .anomaly-meta { color: #888; font-size: 0.8em; margin-top: 3px; }
+
+        .anomaly-right { text-align: right; white-space: nowrap; }
+        .anomaly-amount { font-size: 1.15em; font-weight: bold; color: #ff9999; }
+        .severity-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+        .badge-high { background: rgba(255,68,68,0.25); color: #ff6b6b; }
+        .badge-medium { background: rgba(255,204,0,0.2); color: #ffcc00; }
+        .badge-low { background: rgba(54,162,235,0.2); color: #36a2eb; }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #b0b0b0;
+        }
+        .empty-state .icon { font-size: 3em; margin-bottom: 12px; }
+
+        #scan_status { font-size: 0.9em; margin-top: 8px; min-height: 20px; }
+
+        .check-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .check-item {
+            background: rgba(0,0,0,0.25);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.85em;
+            color: #b0b0b0;
+            border-left: 3px solid #ff4444;
+        }
+        .check-item strong { color: #ff9999; display: block; margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="brand">&#128176; FinanceAI</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/input">Input Data</a>
+        <a href="/chat">Chat with AI</a>
+        <a href="/features">Advanced Features</a>
+        <a href="/langgraph">&#129302; LangGraph</a>
+        <a href="/fraud-detection" class="active">&#128680; Fraud Detection</a>
+    </div>
+</div>
+
+<div class="page-header">
+    <h1>&#128680; Fraud &amp; Unusual Spending Detection</h1>
+    <p>Scans your last 90 days of transactions for abnormal patterns and alerts you instantly</p>
+</div>
+
+<!-- Scan banner -->
+<div class="scan-banner">
+    <div>
+        <p>Click <strong style="color:#ff6b6b;">Run Scan</strong> to analyse your transactions for anomalies.
+        The engine checks for unusually large amounts, duplicate charges, spending velocity spikes,
+        new categories, and suspiciously round figures.</p>
+        <div id="scan_status"></div>
+    </div>
+    <button class="btn-scan" id="scan_btn" onclick="runScan()">&#128269; Run Scan</button>
+</div>
+
+<!-- Summary stats (hidden until scan runs) -->
+<div id="stats_section" style="display:none;">
+    <div class="grid">
+        <div class="stat-card info">
+            <div class="label">Transactions Checked</div>
+            <div class="value" id="stat_checked">-</div>
+        </div>
+        <div class="stat-card danger">
+            <div class="label">&#128308; High Severity</div>
+            <div class="value" id="stat_high">-</div>
+        </div>
+        <div class="stat-card warn">
+            <div class="label">&#128992; Medium Severity</div>
+            <div class="value" id="stat_medium">-</div>
+        </div>
+        <div class="stat-card safe">
+            <div class="label">&#128994; Low Severity</div>
+            <div class="value" id="stat_low">-</div>
+        </div>
+    </div>
+
+    <!-- AI Summary -->
+    <div class="card">
+        <h3>&#129302; AI Risk Summary</h3>
+        <div class="ai-box" id="ai_summary"></div>
+    </div>
+
+    <!-- Anomalies list -->
+    <div class="card">
+        <h3>&#9888; Flagged Transactions</h3>
+        <div id="anomalies_list"></div>
+    </div>
+</div>
+
+<!-- Detection checks reference -->
+<div class="card">
+    <h3>&#128295; Detection Checks Performed</h3>
+    <div class="check-list">
+        <div class="check-item"><strong>&#128308; Large Amount (Z-Score)</strong>Transaction &gt; 2.5x std dev above category average</div>
+        <div class="check-item"><strong>&#128308; Duplicate Charge</strong>Same description+amount within 3 days</div>
+        <div class="check-item"><strong>&#128992; Velocity Spike</strong>More than 5 transactions in a single day</div>
+        <div class="check-item"><strong>&#128994; New Category</strong>Category not seen in prior 60 days</div>
+        <div class="check-item"><strong>&#128992; Round Large Amount</strong>Exact round figures (5k, 10k, 50k, etc.)</div>
+    </div>
+</div>
+
+<script>
+function runScan() {
+    const btn = document.getElementById('scan_btn');
+    const status = document.getElementById('scan_status');
+    btn.disabled = true;
+    btn.textContent = '&#9203; Scanning...';
+    status.innerHTML = '<span style="color:#ffcc00;">&#9203; Analysing 90 days of transactions...</span>';
+    document.getElementById('stats_section').style.display = 'none';
+
+    fetch('/ai/fraud-detect', { method: 'POST', headers: {'Content-Type': 'application/json'} })
+        .then(r => r.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.textContent = '&#128269; Run Scan';
+            if (!data.success) {
+                status.innerHTML = `<span style="color:#ff9999;">&#10060; ${data.message}</span>`;
+                return;
+            }
+            const d = data.data;
+            const alertColor = d.high_severity > 0 ? '#ff4444' : d.medium_severity > 0 ? '#ffcc00' : '#00ffd5';
+            status.innerHTML = `<span style="color:${alertColor};">&#10003; Scan complete &mdash; ${d.alert_count} anomaly(ies) found in ${d.total_checked} transactions</span>`;
+            renderResults(d);
+        })
+        .catch(e => {
+            btn.disabled = false;
+            btn.textContent = '&#128269; Run Scan';
+            status.innerHTML = `<span style="color:#ff9999;">&#10060; ${e.message}</span>`;
+        });
+}
+
+function renderResults(d) {
+    document.getElementById('stats_section').style.display = 'block';
+    document.getElementById('stat_checked').textContent = d.total_checked;
+    document.getElementById('stat_high').textContent = d.high_severity;
+    document.getElementById('stat_medium').textContent = d.medium_severity;
+    document.getElementById('stat_low').textContent = d.low_severity;
+    document.getElementById('ai_summary').textContent = d.ai_summary;
+
+    const listEl = document.getElementById('anomalies_list');
+    if (!d.anomalies.length) {
+        listEl.innerHTML = '<div class="empty-state"><div class="icon">&#10003;</div><p style="color:#00ffd5;font-size:1.1em;">No unusual transactions detected.<br>Your spending patterns look normal.</p></div>';
+        return;
+    }
+
+    const badgeClass = { high: 'badge-high', medium: 'badge-medium', low: 'badge-low' };
+    const badgeLabel = { high: '&#128308; HIGH', medium: '&#128992; MEDIUM', low: '&#128994; LOW' };
+
+    listEl.innerHTML = d.anomalies.map(a => `
+        <div class="anomaly-item ${a.severity}">
+            <div class="anomaly-info">
+                <div class="anomaly-desc">${a.description || '(No description)'}</div>
+                <div class="anomaly-reason">&#9888; ${a.reason}</div>
+                <div class="anomaly-meta">${a.date} &bull; ${a.category}</div>
+            </div>
+            <div class="anomaly-right">
+                <div class="anomaly-amount">Rs.${a.amount.toLocaleString()}</div>
+                <div><span class="severity-badge ${badgeClass[a.severity]}">${badgeLabel[a.severity]}</span></div>
+            </div>
+        </div>
+    `).join('');
+}
+</script>
+
+</body>
+</html>

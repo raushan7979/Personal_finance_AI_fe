@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FinanceAI - Advanced Features</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #00ffd5;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 200, 0.3);
+        }
+
+        .header p {
+            color: #b0b0b0;
+            font-size: 1.1em;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 255, 200, 0.2);
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            background: rgba(0, 255, 200, 0.1);
+            border: 2px solid rgba(0, 255, 200, 0.3);
+            color: #00ffd5;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .tab-button:hover {
+            background: rgba(0, 255, 200, 0.2);
+            border-color: #00ffd5;
+        }
+
+        .tab-button.active {
+            background: #00ffd5;
+            color: #0f2027;
+            border-color: #00ffd5;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* SECTION GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 200, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.1);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 255, 200, 0.5);
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.2);
+        }
+
+        .card h3 {
+            color: #00ffd5;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat {
+            font-size: 2em;
+            color: #00ffd5;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffd5, #00c9aa);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .alert-box {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-high {
+            background: rgba(255, 68, 68, 0.2);
+            border-left: 3px solid #ff4444;
+            color: #ff9999;
+        }
+
+        .alert-medium {
+            background: rgba(255, 204, 0, 0.2);
+            border-left: 3px solid #ffcc00;
+            color: #ffdd99;
+        }
+
+        .alert-low {
+            background: rgba(0, 255, 200, 0.15);
+            border-left: 3px solid #00ffd5;
+            color: #99ffee;
+        }
+
+        .dismiss-btn {
+            background: transparent;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: #00ffd5;
+            color: #0f2027;
+        }
+
+        .btn-primary:hover {
+            background: #00c9aa;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 255, 200, 0.2);
+            color: #00ffd5;
+            border: 1px solid #00ffd5;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 200, 0.3);
+        }
+
+        /* BUDGET SECTION */
+        .budget-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .budget-category {
+            font-weight: bold;
+            color: #00ffd5;
+        }
+
+        .budget-amount {
+            color: #b0b0b0;
+            font-size: 0.9em;
+        }
+
+        .budget-alert {
+            color: #ff9999;
+            font-weight: bold;
+            padding: 3px 8px;
+            background: rgba(255, 68, 68, 0.2);
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        /* GOALS SECTION */
+        .goal-card {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #00ffd5;
+        }
+
+        .goal-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #00ffd5;
+            margin-bottom: 8px;
+        }
+
+        .goal-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #b0b0b0;
+            margin: 8px 0;
+        }
+
+        /* BILL SECTION */
+        .bill-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #ffcc00;
+        }
+
+        .bill-info {
+            flex: 1;
+        }
+
+        .bill-name {
+            font-weight: bold;
+            color: #00ffd5;
+        }
+
+        .bill-date {
+            color: #b0b0b0;
+            font-size: 0.9em;
+        }
+
+        .bill-amount {
+            font-size: 1.2em;
+            color: #ffcc00;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .bill-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .bill-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .pay-btn {
+            background: #00ffd5;
+            color: #0f2027;
+        }
+
+        .pay-btn:hover {
+            background: #00c9aa;
+        }
+
+        /* TRANSACTIONS */
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+            align-items: center;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-category {
+            font-weight: bold;
+            color: #00ffd5;
+        }
+
+        .transaction-date {
+            color: #b0b0b0;
+            font-size: 0.85em;
+        }
+
+        .transaction-amount {
+            color: #ff9999;
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 10px;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid rgba(0, 255, 200, 0.3);
+            color: #00ffd5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 255, 200, 0.1);
+            border-color: #00ffd5;
+        }
+
+        /* CHARTS */
+        .chart-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            position: relative;
+            height: 300px;
+        }
+
+        canvas {
+            max-height: 250px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a3a3a, #0f2027);
+            margin: 10% auto;
+            padding: 30px;
+            border: 2px solid #00ffd5;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 40px rgba(0, 255, 200, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #00ffd5;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #00ffd5;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #00ffd5;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #00ffd5;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+
+        .scrollable {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #b0b0b0;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* LANGGRAPH AGENT */
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>⚡ FinanceAI Advanced Features</h1>
+    <p>Comprehensive financial management tools</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs-container">
+    <button class="tab-button active" onclick="switchTab('transactions')">📋 Transactions</button>
+    <button class="tab-button" onclick="switchTab('budgets')">🎯 Budgets</button>
+    <button class="tab-button" onclick="switchTab('bills')">📄 Bills</button>
+    <button class="tab-button" onclick="switchTab('goals')">🚀 Goals</button>
+    <button class="tab-button" onclick="switchTab('analytics')">📈 Analytics</button>
+    <button class="tab-button" onclick="switchTab('alerts')">🔔 Alerts</button>
+    <button class="tab-button" onclick="switchTab('creditcards')">💳 Credit Cards</button>
+    <button class="tab-button" onclick="switchTab('aiinsights')">🤖 AI Insights</button>
+    <button class="tab-button" onclick="switchTab('budgetplanner')">&#129504; Budget Planner</button>
+    <button class="tab-button" onclick="switchTab('subscriptions')">&#128260; Subscriptions</button>
+</div>
+
+<!-- TAB: TRANSACTIONS -->
+<div id="transactions" class="tab-content active">
+    <div class="grid">
+        <div class="card" style="grid-column: 1 / -1;">
+            <h3>📋 Transactions
+                <span id="txTotal" style="font-size:0.75em; color:#b0b0b0; margin-left:auto;"></span>
+            </h3>
+            <!-- Filter bar -->
+            <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
+                <select id="filterCategory" onchange="loadTransactions()" style="padding:8px; background:rgba(0,0,0,0.4); color:white; border:1px solid #00ffd5; border-radius:6px;">
+                    <option value="">All Categories</option>
+                    <option>Food</option><option>Rent</option><option>Transport</option>
+                    <option>Shopping</option><option>Entertainment</option>
+                    <option>Utilities</option><option>Healthcare</option><option>Travel</option><option>Other</option>
+                </select>
+                <select id="filterType" onchange="loadTransactions()" style="padding:8px; background:rgba(0,0,0,0.4); color:white; border:1px solid #00ffd5; border-radius:6px;">
+                    <option value="">All Types</option>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+                <button class="btn btn-primary" onclick="openAddTransactionModal()" style="margin-top:0;">➕ Add Transaction</button>
+            </div>
+            <div class="transaction-list" id="transactionList">
+                <div class="empty-state"><div class="empty-state-icon">📭</div><p>Loading...</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TAB: BUDGETS -->
+<div id="budgets" class="tab-content">
+    <div class="grid">
+        <div class="card">
+            <h3>🎯 Budget Overview</h3>
+            <div id="budgetList"></div>
+            <button class="btn btn-primary" onclick="openBudgetModal()">🎯 Set New Budget</button>
+        </div>
+
+        <div class="card">
+            <h3>⚠️ Budget Status</h3>
+            <div id="budgetStatus">
+                <div class="alert-box alert-high">
+                    <span>🍔 Food Budget: 120% spent</span>
+                    <button class="dismiss-btn" onclick="this.parentElement.style.display='none'">✕</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TAB: BILLS -->
+<div id="bills" class="tab-content">
+    <div class="grid">
+        <div class="card" style="grid-column: 1 / -1;">
+            <h3>📄 Upcoming Bills & Reminders</h3>
+            <div id="billsList"></div>
+            <button class="btn btn-primary" onclick="openBillModal()">📝 Add Bill Reminder</button>
+        </div>
+    </div>
+</div>
+
+<!-- TAB: GOALS -->
+<div id="goals" class="tab-content">
+    <div class="card" style="grid-column: 1 / -1;">
+        <h3>🚀 Financial Goals</h3>
+        <div id="goalsList"></div>
+        <button class="btn btn-primary" onclick="openGoalModal()">➕ Create New Goal</button>
+    </div>
+</div>
+
+<!-- TAB: ANALYTICS -->
+<div id="analytics" class="tab-content">
+    <div class="grid">
+        <div class="card" style="grid-column: 1 / -1;">
+            <h3>📈 Spending Trends (Last 6 Months)</h3>
+            <div class="chart-container">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🍰 Expense Distribution</h3>
+            <div class="chart-container" style="height: 250px;">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📊 Monthly Comparison</h3>
+            <div id="comparisonData"></div>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Financial Score</h3>
+            <div class="stat" id="scoreDisplay">75/100</div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%;"></div>
+            </div>
+            <p style="color: #b0b0b0; margin-top: 10px;">Good financial health. Keep tracking your expenses!</p>
+        </div>
+    </div>
+</div>
+
+<!-- TAB: ALERTS -->
+<div id="alerts" class="tab-content">
+    <div class="grid">
+        <div class="card" style="grid-column: 1 / -1;">
+            <h3>🔔 Active Alerts & Notifications</h3>
+            <div id="alertsList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+
+<!-- Add Transaction Modal -->
+<div id="addTransactionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>➕ Add Transaction</h2>
+            <button class="close-btn" onclick="closeModal('addTransactionModal')">&times;</button>
+        </div>
+        <form onsubmit="submitTransaction(event)">
+            <div class="form-group">
+                <label>Description</label>
+                <input id="tx_desc" type="text" placeholder="e.g. Grocery shopping" required>
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input id="tx_amount" type="number" step="0.01" min="0.01" placeholder="Enter amount" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="tx_category" required>
+                    <option>Food</option><option>Rent</option><option>Transport</option>
+                    <option>Shopping</option><option>Entertainment</option>
+                    <option>Utilities</option><option>Healthcare</option><option>Travel</option><option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Type</label>
+                <select id="tx_type">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input id="tx_date" type="date" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add Transaction</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Transaction Modal -->
+<div id="editTransactionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>✏️ Edit Transaction</h2>
+            <button class="close-btn" onclick="closeModal('editTransactionModal')">&times;</button>
+        </div>
+        <form onsubmit="submitEditTransaction(event)">
+            <input type="hidden" id="edit_tx_id">
+            <div class="form-group">
+                <label>Description</label>
+                <input id="edit_tx_desc" type="text" required>
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input id="edit_tx_amount" type="number" step="0.01" min="0.01" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="edit_tx_category">
+                    <option>Food</option><option>Rent</option><option>Transport</option>
+                    <option>Shopping</option><option>Entertainment</option>
+                    <option>Utilities</option><option>Healthcare</option><option>Travel</option><option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Type</label>
+                <select id="edit_tx_type">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input id="edit_tx_date" type="date" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- Receipt Upload Modal -->
+<div id="receiptModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🧾 Upload Receipt</h2>
+            <button class="close-btn" onclick="closeModal('receiptModal')">&times;</button>
+        </div>
+        <input type="hidden" id="receipt_tx_id">
+        <div class="form-group">
+            <label>Receipt Image (JPG/PNG/PDF, max 5MB)</label>
+            <input id="receipt_file" type="file" accept="image/*,.pdf" style="color:white;">
+        </div>
+        <div id="ocr_result" style="display:none; background:rgba(0,255,200,0.1); padding:12px; border-radius:8px; margin:10px 0;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitReceipt()">Upload & Extract</button>
+    </div>
+</div>
+
+<!-- Add Budget Modal -->
+<div id="addBudgetModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🎯 Set Budget</h2>
+            <button class="close-btn" onclick="closeModal('addBudgetModal')">&times;</button>
+        </div>
+        <form onsubmit="submitBudget(event)">
+            <div class="form-group">
+                <label>Category</label>
+                <select required>
+                    <option>Food</option>
+                    <option>Transport</option>
+                    <option>Entertainment</option>
+                    <option>Shopping</option>
+                    <option>Utilities</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Budget Limit (₹)</label>
+                <input type="number" step="0.01" placeholder="Enter budget limit" required>
+            </div>
+            <div class="form-group">
+                <label>Month</label>
+                <input type="month" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Set Budget</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Bill Modal -->
+<div id="addBillModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📝 Add Bill Reminder</h2>
+            <button class="close-btn" onclick="closeModal('addBillModal')">&times;</button>
+        </div>
+        <form onsubmit="submitBill(event)">
+            <div class="form-group">
+                <label>Bill Name</label>
+                <input type="text" placeholder="e.g., Electricity Bill" required>
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" step="0.01" placeholder="Enter amount" required>
+            </div>
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select required>
+                    <option>Utilities</option>
+                    <option>Insurance</option>
+                    <option>Subscription</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Reminder</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Goal Modal -->
+<div id="addGoalModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🚀 Create Financial Goal</h2>
+            <button class="close-btn" onclick="closeModal('addGoalModal')">&times;</button>
+        </div>
+        <form onsubmit="submitGoal(event)">
+            <div class="form-group">
+                <label>Goal Name</label>
+                <input type="text" placeholder="e.g., Emergency Fund" required>
+            </div>
+            <div class="form-group">
+                <label>Target Amount (₹)</label>
+                <input type="number" step="0.01" placeholder="Enter target amount" required>
+            </div>
+            <div class="form-group">
+                <label>Target Date</label>
+                <input type="date" required>
+            </div>
+            <div class="form-group">
+                <label>Goal Type</label>
+                <select required>
+                    <option>Savings</option>
+                    <option>Investment</option>
+                    <option>Purchase</option>
+                    <option>Travel</option>
+                    <option>Education</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Goal</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Recurring Modal -->
+<div id="addRecurringModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🔁 Add Recurring Expense</h2>
+            <button class="close-btn" onclick="closeModal('addRecurringModal')">&times;</button>
+        </div>
+        <form onsubmit="submitRecurring(event)">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" placeholder="e.g., Gym Membership" required>
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" step="0.01" placeholder="Enter amount" required>
+            </div>
+            <div class="form-group">
+                <label>Frequency</label>
+                <select required>
+                    <option>Daily</option>
+                    <option>Weekly</option>
+                    <option>Monthly</option>
+                    <option>Yearly</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select required>
+                    <option>Rent</option>
+                    <option>Subscription</option>
+                    <option>Insurance</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Recurring</button>
+        </form>
+    </div>
+</div>
+
+<!-- TAB: LANGGRAPH AGENT -->
+<!-- TAB: SUBSCRIPTIONS -->
+<div id="subscriptions" class="tab-content">
+    <div class="grid">
+
+        <!-- Summary cards -->
+        <div class="card">
+            <h3>&#128260; Active Subscriptions</h3>
+            <div class="stat" id="sub_active_count">-</div>
+            <p style="color:#b0b0b0;">Currently active</p>
+        </div>
+        <div class="card">
+            <h3>&#128176; Monthly Cost</h3>
+            <div class="stat" id="sub_monthly_cost">-</div>
+            <p style="color:#b0b0b0;">Total per month</p>
+        </div>
+        <div class="card">
+            <h3>&#128161; Cancellation Suggestions</h3>
+            <div class="stat" id="sub_unused_count" style="color:#ffcc00;">-</div>
+            <p style="color:#b0b0b0;">Possibly unused</p>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="card" style="grid-column:1/-1;">
+            <h3>&#128295; Actions</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" style="margin-top:0;" onclick="detectSubscriptions()">&#128269; Auto-Detect Recurring</button>
+                <button class="btn btn-secondary" style="margin-top:0;" onclick="openAddSubModal()">&#43; Add Manually</button>
+                <button class="btn btn-secondary" style="margin-top:0;" onclick="loadSuggestions()">&#129302; AI Suggestions</button>
+            </div>
+            <div id="sub_action_msg" style="margin-top:10px;font-size:0.88em;"></div>
+        </div>
+
+        <!-- AI Suggestions panel -->
+        <div class="card" id="sub_suggestions_card" style="grid-column:1/-1;display:none;">
+            <h3>&#129302; AI Cancellation Advice</h3>
+            <div id="sub_ai_advice" style="color:#b0b0b0;line-height:1.8;margin-bottom:14px;"></div>
+            <div id="sub_suggestions_list"></div>
+        </div>
+
+        <!-- Subscriptions list -->
+        <div class="card" style="grid-column:1/-1;">
+            <h3>&#128203; All Subscriptions
+                <span id="sub_total_badge" style="font-size:0.7em;margin-left:8px;padding:2px 10px;border-radius:20px;background:rgba(0,255,200,0.15);color:#00ffd5;"></span>
+            </h3>
+            <div id="sub_list">
+                <div class="empty-state"><div class="empty-state-icon">&#128260;</div><p>No subscriptions yet. Click Auto-Detect or Add Manually.</p></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Add Subscription Modal -->
+<div id="addSubModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>&#43; Add Subscription</h2>
+            <button class="close-btn" onclick="closeModal('addSubModal')">&times;</button>
+        </div>
+        <form onsubmit="submitAddSub(event)">
+            <div class="form-group">
+                <label>Service Name</label>
+                <input id="sub_name" type="text" placeholder="e.g. Netflix, Spotify" required>
+            </div>
+            <div class="form-group">
+                <label>Amount (Rs.)</label>
+                <input id="sub_amount" type="number" step="0.01" min="0.01" placeholder="e.g. 499" required>
+            </div>
+            <div class="form-group">
+                <label>Frequency</label>
+                <select id="sub_frequency">
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="weekly">Weekly</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="sub_category">
+                    <option value="Subscription">Subscription</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Utilities">Utilities</option>
+                    <option value="Health">Health &amp; Fitness</option>
+                    <option value="Education">Education</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add Subscription</button>
+        </form>
+    </div>
+</div>
+
+<!-- TAB: CREDIT CARDS -->
+<div id="creditcards" class="tab-content">
+    <div class="grid">
+        <!-- Summary row -->
+        <div class="card">
+            <h3>💳 Total Credit Limit</h3>
+            <div class="stat" id="cc_total_limit">₹0</div>
+            <p style="color:#b0b0b0;">Across all cards</p>
+        </div>
+        <div class="card">
+            <h3>🟥 Total Used</h3>
+            <div class="stat" id="cc_total_used" style="color:#ff9999;">₹0</div>
+            <p style="color:#b0b0b0;">Outstanding balance</p>
+        </div>
+        <div class="card">
+            <h3>🟢 Total Available</h3>
+            <div class="stat" id="cc_total_available">₹0</div>
+            <p style="color:#b0b0b0;">Available to spend</p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:0;">
+        <h3>💳 My Credit Cards
+            <button class="btn btn-primary" onclick="openAddCardModal()" style="margin-top:0; margin-left:auto; font-size:0.85em;">➕ Add Card</button>
+        </h3>
+        <div id="cardsList">
+            <div class="empty-state"><div class="empty-state-icon">💭</div><p>Loading...</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- TAB: BUDGET PLANNER -->
+<div id="budgetplanner" class="tab-content">
+    <div class="grid">
+        <!-- Income input + generate -->
+        <div class="card">
+            <h3>🧠 AI Budget Generator</h3>
+            <p style="color:#b0b0b0; font-size:0.9em; margin-bottom:12px;">Auto-generates a monthly budget using your spending history and adaptive learning from your past feedback.</p>
+            <div class="form-group">
+                <label>Monthly Income (₹)</label>
+                <input id="bp_income" type="number" min="1" placeholder="e.g. 50000"
+                    style="width:100%;padding:10px;background:rgba(0,0,0,0.4);border:1px solid #00ffd5;border-radius:6px;color:white;">
+            </div>
+            <button class="btn btn-primary" onclick="generateBudgetPlan()">⚡ Generate Budget</button>
+            <div id="bp_status" style="margin-top:10px; font-size:0.88em;"></div>
+        </div>
+
+        <!-- Adaptive learning stats -->
+        <div class="card">
+            <h3>📚 Adaptive Learning Stats</h3>
+            <p style="color:#b0b0b0; font-size:0.88em; margin-bottom:10px;">How the AI has learned from your feedback over time.</p>
+            <div id="bp_learning_stats" style="color:#b0b0b0; font-size:0.88em;">Click Generate to load stats.</div>
+        </div>
+
+        <!-- Generated budget table -->
+        <div class="card" style="grid-column: 1 / -1; display:none;" id="bp_result_card">
+            <h3>📋 Generated Budget — <span id="bp_month"></span>
+                <span id="bp_unallocated_badge" style="font-size:0.7em; margin-left:10px; padding:3px 10px; border-radius:20px; background:rgba(0,255,200,0.15); color:#00ffd5;"></span>
+            </h3>
+            <div id="bp_rationale" style="background:rgba(0,255,200,0.07);border-left:3px solid #00ffd5;padding:12px;border-radius:6px;color:#b0b0b0;font-size:0.9em;margin-bottom:16px;"></div>
+            <div id="bp_budget_rows"></div>
+            <button class="btn btn-secondary" style="margin-top:14px;" onclick="submitAllFeedback()">✅ Accept All & Save to Learning</button>
+        </div>
+    </div>
+</div>
+
+<!-- TAB: AI INSIGHTS -->
+<div id="aiinsights" class="tab-content">
+    <div class="grid">
+        <!-- Salary Prediction Card -->
+        <div class="card">
+            <h3>📊 Salary Exceed Prediction</h3>
+            <div id="ai_prediction_status" style="font-size:1.1em; margin-bottom:10px;">Loading...</div>
+            <div id="ai_prediction_detail" style="color:#b0b0b0; font-size:0.9em;"></div>
+            <div class="progress-bar" style="margin-top:12px;">
+                <div id="ai_prediction_bar" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div id="ai_prediction_pct" style="color:#b0b0b0; font-size:0.85em; margin-top:4px;"></div>
+        </div>
+
+        <!-- Anomaly Detection Card -->
+        <div class="card">
+            <h3>🔍 Unusual Spending Detected</h3>
+            <div id="ai_anomalies_list">Loading...</div>
+            <div id="ai_anomaly_comment" style="color:#b0b0b0; font-size:0.85em; margin-top:10px; font-style:italic;"></div>
+        </div>
+
+        <!-- Alerts Panel -->
+        <div class="card">
+            <h3>🔔 Smart Alerts</h3>
+            <div id="smart_alerts_list">Loading...</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                <button class="btn btn-primary" style="margin-top:0; font-size:0.85em;" onclick="runAlerts()">⚡ Run Checks</button>
+                <button class="btn btn-secondary" style="margin-top:0; font-size:0.85em;" onclick="sendWeeklySummary()">📧 Send Weekly Email</button>
+                <button class="btn btn-secondary" style="margin-top:0; font-size:0.85em;" onclick="subscribePush()">📲 Enable Push</button>
+            </div>
+            <div id="alert_action_msg" style="color:#00ffd5; font-size:0.85em; margin-top:8px;"></div>
+        </div>
+
+        <!-- Email Settings & Send -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h3>📧 Send Alert Email to panditraushan84@gmail.com</h3>
+            <div style="background:rgba(255,204,0,0.08);border:1px solid #ffcc00;border-radius:10px;padding:15px;margin-bottom:15px;">
+                <p style="color:#ffdd99;margin:0 0 8px;"><strong>⚠️ Gmail App Password Required</strong></p>
+                <p style="color:#b0b0b0;font-size:0.88em;margin:0;">Go to <strong style="color:#00ffd5;">myaccount.google.com → Security → 2-Step Verification → App Passwords</strong>, create one for "Mail", paste the 16-char password below.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                <div style="flex:1;min-width:220px;">
+                    <label style="color:#00ffd5;font-size:0.85em;display:block;margin-bottom:5px;">Gmail App Password (16 chars)</label>
+                    <input id="gmail_app_pass" type="password" placeholder="xxxx xxxx xxxx xxxx"
+                        style="width:100%;padding:10px;background:rgba(0,0,0,0.4);border:1px solid #00ffd5;border-radius:6px;color:white;font-size:0.95em;">
+                </div>
+                <button class="btn btn-primary" style="margin-top:0;" onclick="sendAlertEmail('alert')">🚨 Send Alert Email</button>
+                <button class="btn btn-secondary" style="margin-top:0;" onclick="sendAlertEmail('weekly')">📅 Send Weekly Summary</button>
+            </div>
+            <div id="email_send_status" style="margin-top:12px;font-size:0.9em;"></div>
+        </div>
+
+        <!-- AI Budget Suggestions -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h3>💡 AI Budget Improvement Suggestions</h3>
+            <div id="ai_suggestions" style="color:#b0b0b0; line-height:1.8;">Loading...</div>
+            <button class="btn btn-secondary" style="margin-top:12px; font-size:0.85em;" onclick="refreshAIInsights()">🔄 Refresh Analysis</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Card Modal -->
+<div id="addCardModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>➕ Add Credit Card</h2>
+            <button class="close-btn" onclick="closeModal('addCardModal')">&times;</button>
+        </div>
+        <form onsubmit="submitAddCard(event)">
+            <div class="form-group"><label>Card Name / Nickname</label>
+                <input id="cc_name" type="text" placeholder="e.g. HDFC Regalia" required></div>
+            <div class="form-group"><label>Bank Name</label>
+                <input id="cc_bank" type="text" placeholder="e.g. HDFC Bank" required></div>
+            <div class="form-group"><label>Last 4 Digits</label>
+                <input id="cc_last4" type="text" maxlength="4" placeholder="1234"></div>
+            <div class="form-group"><label>Credit Limit (₹)</label>
+                <input id="cc_limit" type="number" min="1" step="0.01" placeholder="e.g. 100000" required></div>
+            <div class="form-group"><label>Payment Due Date</label>
+                <input id="cc_due" type="date"></div>
+            <div class="form-group"><label>Minimum Payment (₹)</label>
+                <input id="cc_minpay" type="number" min="0" step="0.01" placeholder="e.g. 500"></div>
+            <div class="form-group"><label>Interest Rate (% p.a.)</label>
+                <input id="cc_rate" type="number" min="0" step="0.01" placeholder="e.g. 36"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add Card</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Card Modal -->
+<div id="editCardModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>✏️ Edit Card</h2>
+            <button class="close-btn" onclick="closeModal('editCardModal')">&times;</button>
+        </div>
+        <form onsubmit="submitEditCard(event)">
+            <input type="hidden" id="edit_cc_id">
+            <div class="form-group"><label>Card Name</label>
+                <input id="edit_cc_name" type="text" required></div>
+            <div class="form-group"><label>Bank Name</label>
+                <input id="edit_cc_bank" type="text" required></div>
+            <div class="form-group"><label>Last 4 Digits</label>
+                <input id="edit_cc_last4" type="text" maxlength="4"></div>
+            <div class="form-group"><label>Credit Limit (₹)</label>
+                <input id="edit_cc_limit" type="number" min="1" step="0.01" required></div>
+            <div class="form-group"><label>Payment Due Date</label>
+                <input id="edit_cc_due" type="date"></div>
+            <div class="form-group"><label>Minimum Payment (₹)</label>
+                <input id="edit_cc_minpay" type="number" min="0" step="0.01"></div>
+            <div class="form-group"><label>Interest Rate (% p.a.)</label>
+                <input id="edit_cc_rate" type="number" min="0" step="0.01"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- Charge Card Modal -->
+<div id="chargeCardModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>💸 Log Card Charge</h2>
+            <button class="close-btn" onclick="closeModal('chargeCardModal')">&times;</button>
+        </div>
+        <input type="hidden" id="charge_cc_id">
+        <div class="form-group"><label>Amount (₹)</label>
+            <input id="charge_amount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required></div>
+        <div class="form-group"><label>Description</label>
+            <input id="charge_desc" type="text" placeholder="e.g. Amazon purchase"></div>
+        <div class="form-group"><label>Category</label>
+            <select id="charge_cat">
+                <option>Food</option><option>Shopping</option><option>Transport</option>
+                <option>Entertainment</option><option>Utilities</option><option>Healthcare</option><option>Travel</option><option>Other</option>
+            </select></div>
+        <div class="form-group"><label>Date</label>
+            <input id="charge_date" type="date"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitCharge()">Log Charge</button>
+    </div>
+</div>
+
+<!-- Pay Card Modal -->
+<div id="payCardModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>✅ Record Payment</h2>
+            <button class="close-btn" onclick="closeModal('payCardModal')">&times;</button>
+        </div>
+        <input type="hidden" id="pay_cc_id">
+        <p id="pay_cc_info" style="color:#b0b0b0; margin-bottom:15px;"></p>
+        <div class="form-group"><label>Payment Amount (₹)</label>
+            <input id="pay_amount" type="number" min="0.01" step="0.01" placeholder="Enter payment amount" required></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitPayment()">Record Payment</button>
+    </div>
+</div>
+
+<script>
+// Tab switching
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+    if (tabName === 'transactions') loadTransactions();
+    if (tabName === 'budgets') loadBudgetData();
+    if (tabName === 'bills') loadBillsData();
+    if (tabName === 'goals') loadGoalsData();
+    if (tabName === 'analytics') loadAnalytics();
+    if (tabName === 'alerts') loadAlerts();
+    if (tabName === 'creditcards') loadCreditCards();
+    if (tabName === 'aiinsights') loadAIInsights();
+    if (tabName === 'budgetplanner') loadBudgetLearningStats();
+    if (tabName === 'subscriptions') loadSubscriptions();
+}
+
+function openAddTransactionModal() {
+    document.getElementById('tx_date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('addTransactionModal').style.display = 'block';
+}
+function openBudgetModal() { document.getElementById('addBudgetModal').style.display = 'block'; }
+function openBillModal() { document.getElementById('addBillModal').style.display = 'block'; }
+function openGoalModal() { document.getElementById('addGoalModal').style.display = 'block'; }
+function openRecurringModal() { document.getElementById('addRecurringModal').style.display = 'block'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// ===== TRANSACTIONS =====
+function loadTransactions() {
+    const catFilter = document.getElementById('filterCategory').value;
+    const typeFilter = document.getElementById('filterType').value;
+    fetch('/transactions')
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) return;
+            let txs = data.transactions;
+            if (catFilter) txs = txs.filter(t => t.category === catFilter);
+            if (typeFilter) txs = txs.filter(t => t.type === typeFilter);
+            renderTransactionList(txs);
+        });
+}
+
+function renderTransactionList(txs) {
+    const list = document.getElementById('transactionList');
+    const total = document.getElementById('txTotal');
+    if (!txs || txs.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><p>No transactions yet</p></div>`;
+        total.textContent = '';
+        return;
+    }
+    const expenses = txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    total.textContent = `Total expenses: ₹${expenses.toFixed(2)}`;
+    list.innerHTML = txs.map(tx => `
+        <div class="transaction-item" id="tx-${tx.id}">
+            <div class="transaction-info">
+                <div class="transaction-category">${categoryIcon(tx.category)} ${tx.category}
+                    <span style="font-size:0.75em; color:${tx.type==='income'?'#00ffd5':'#ff9999'}; margin-left:6px;">${tx.type}</span>
+                </div>
+                <div class="transaction-date">${tx.date}${tx.description ? ' — ' + tx.description : ''}</div>
+            </div>
+            <div class="transaction-amount" style="color:${tx.type==='income'?'#00ffd5':'#ff9999'}">
+                ${tx.type==='income'?'+':'-'}₹${tx.amount.toFixed(2)}
+            </div>
+            <div class="transaction-actions">
+                <button class="action-btn" onclick="openEditModal(${tx.id},'${tx.date}','${(tx.description||'').replace(/'/g,"\\'")  }','${tx.amount}','${tx.category}','${tx.type}')">✏️</button>
+                <button class="action-btn" onclick="openReceiptModal(${tx.id})" title="${tx.receipt_path ? 'View/Replace Receipt' : 'Upload Receipt'}">${tx.receipt_path ? '🧾✅' : '🧾'}</button>
+                <button class="action-btn" style="color:#ff6666;" onclick="deleteTransaction(${tx.id})">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function categoryIcon(cat) {
+    const icons = {Food:'🍔',Rent:'🏠',Transport:'🚗',Shopping:'🛍️',Entertainment:'🎬',
+                   Utilities:'💡',Healthcare:'🏥',Travel:'✈️',Other:'💰',Income:'💵'};
+    return icons[cat] || '💰';
+}
+
+function submitTransaction(event) {
+    event.preventDefault();
+    const body = {
+        description: document.getElementById('tx_desc').value.trim(),
+        amount: parseFloat(document.getElementById('tx_amount').value),
+        category: document.getElementById('tx_category').value,
+        type: document.getElementById('tx_type').value,
+        date: document.getElementById('tx_date').value
+    };
+    fetch('/transaction/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) { alert('Error: ' + data.message); return; }
+        closeModal('addTransactionModal');
+        event.target.reset();
+        loadTransactions();
+    });
+}
+
+function openEditModal(id, date, desc, amount, category, type) {
+    document.getElementById('edit_tx_id').value = id;
+    document.getElementById('edit_tx_date').value = date;
+    document.getElementById('edit_tx_desc').value = desc;
+    document.getElementById('edit_tx_amount').value = amount;
+    document.getElementById('edit_tx_category').value = category;
+    document.getElementById('edit_tx_type').value = type;
+    document.getElementById('editTransactionModal').style.display = 'block';
+}
+
+function submitEditTransaction(event) {
+    event.preventDefault();
+    const id = document.getElementById('edit_tx_id').value;
+    const body = {
+        description: document.getElementById('edit_tx_desc').value.trim(),
+        amount: parseFloat(document.getElementById('edit_tx_amount').value),
+        category: document.getElementById('edit_tx_category').value,
+        type: document.getElementById('edit_tx_type').value,
+        date: document.getElementById('edit_tx_date').value
+    };
+    fetch(`/transaction/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) { alert('Error: ' + data.message); return; }
+        closeModal('editTransactionModal');
+        loadTransactions();
+    });
+}
+
+function deleteTransaction(id) {
+    if (!confirm('Delete this transaction?')) return;
+    fetch(`/transaction/${id}`, {method: 'DELETE'})
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) { alert('Error: ' + data.message); return; }
+            loadTransactions();
+        });
+}
+
+function openReceiptModal(id) {
+    document.getElementById('receipt_tx_id').value = id;
+    document.getElementById('receipt_file').value = '';
+    document.getElementById('ocr_result').style.display = 'none';
+    document.getElementById('receiptModal').style.display = 'block';
+}
+
+function submitReceipt() {
+    const id = document.getElementById('receipt_tx_id').value;
+    const file = document.getElementById('receipt_file').files[0];
+    if (!file) { alert('Please select a file.'); return; }
+    const fd = new FormData();
+    fd.append('receipt', file);
+    fetch(`/transaction/${id}/receipt`, {method: 'POST', body: fd})
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) { alert('Error: ' + data.message); return; }
+            const ocrDiv = document.getElementById('ocr_result');
+            if (data.ocr) {
+                ocrDiv.style.display = 'block';
+                ocrDiv.innerHTML = `<strong>🤖 AI Extracted:</strong><br>
+                    Merchant: ${data.ocr.merchant || 'N/A'}<br>
+                    Amount: ₹${data.ocr.amount || 'N/A'}<br>
+                    Date: ${data.ocr.date || 'N/A'}`;
+            } else {
+                ocrDiv.style.display = 'block';
+                ocrDiv.innerHTML = '✅ Receipt uploaded successfully!';
+            }
+            loadTransactions();
+        });
+}
+
+// ===== BUDGETS =====
+function loadBudgetData() {
+    fetch('/budget/summary')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const budgetList = document.getElementById('budgetList');
+                budgetList.innerHTML = '';
+                for (const [category, budget] of Object.entries(data.budgets)) {
+                    const alertBadge = budget.alert ? '<span class="budget-alert">⚠️ Alert</span>' : '';
+                    budgetList.innerHTML += `
+                        <div class="budget-item">
+                            <div class="budget-header">
+                                <span class="budget-category">${category}</span>
+                                ${alertBadge}
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${Math.min(budget.percentage,100)}%"></div>
+                            </div>
+                            <div class="budget-amount">₹${budget.spent} / ₹${budget.limit} (${budget.percentage.toFixed(1)}%)</div>
+                        </div>`;
+                }
+            }
+        });
+}
+
+function loadBillsData() {
+    fetch('/bills/upcoming')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const billsList = document.getElementById('billsList');
+                billsList.innerHTML = '';
+                
+                data.bills.forEach(bill => {
+                    const urgency = bill.days_until_due <= 3 ? 'alert-high' : 'alert-medium';
+                    billsList.innerHTML += `
+                        <div class="bill-item">
+                            <div class="bill-info">
+                                <div class="bill-name">${bill.bill_name}</div>
+                                <div class="bill-date">Due: ${bill.due_date} (${bill.days_until_due} days)</div>
+                            </div>
+                            <div class="bill-amount">₹${bill.amount}</div>
+                            <div class="bill-actions">
+                                <button class="bill-btn pay-btn" onclick="markBillPaid(${bill.id})">Pay</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        });
+}
+
+function loadGoalsData() {
+    fetch('/goals/list')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const goalsList = document.getElementById('goalsList');
+                goalsList.innerHTML = '';
+                
+                data.goals.forEach(goal => {
+                    goalsList.innerHTML += `
+                        <div class="goal-card">
+                            <div class="goal-title">${goal.goal_name}</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${goal.progress_percentage}%"></div>
+                            </div>
+                            <div class="goal-stats">
+                                <span>₹${goal.current_amount} / ₹${goal.target_amount}</span>
+                                <span>${goal.progress_percentage.toFixed(1)}% Complete</span>
+                                <span>Target: ${goal.target_date}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        });
+}
+
+function loadAnalytics() {
+    fetch('/analytics/monthly')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const analytics = data.analytics;
+                
+                // Update comparison data
+                const comparisonData = document.getElementById('comparisonData');
+                comparisonData.innerHTML = `
+                    <div style="margin-bottom: 10px;">
+                        <div style="color: #b0b0b0;">Current Month</div>
+                        <div class="stat">₹${analytics.total_expenses}</div>
+                    </div>
+                    <div>
+                        <div style="color: #b0b0b0;">Savings Rate</div>
+                        <div class="stat">${analytics.savings_rate}%</div>
+                    </div>
+                `;
+                
+                // Chart data
+                const months = analytics.spending_trends.map(t => t.month);
+                const expenses = analytics.spending_trends.map(t => t.expenses);
+                const income = analytics.spending_trends.map(t => t.income);
+                
+                createTrendsChart(months, expenses, income);
+                createDistributionChart(analytics.top_categories);
+            }
+        });
+}
+
+function loadAlerts() {
+    fetch('/alerts/check')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const alertsList = document.getElementById('alertsList');
+                alertsList.innerHTML = '';
+                
+                data.alerts.forEach(alert => {
+                    const severityClass = `alert-${alert.severity}`;
+                    alertsList.innerHTML += `
+                        <div class="alert-box ${severityClass}">
+                            <span>${alert.message}</span>
+                            <button class="dismiss-btn" onclick="dismissAlert(${alert.id})">✕</button>
+                        </div>
+                    `;
+                });
+            }
+        });
+}
+
+function createTrendsChart(months, expenses, income) {
+    const ctx = document.getElementById('trendsChart');
+    if (ctx.chart) ctx.chart.destroy();
+    
+    ctx.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    label: 'Expenses',
+                    data: expenses,
+                    borderColor: '#ff6384',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    tension: 0.4
+                },
+                {
+                    label: 'Income',
+                    data: income,
+                    borderColor: '#00ffd5',
+                    backgroundColor: 'rgba(0, 255, 213, 0.1)',
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#00ffd5' }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: { color: '#b0b0b0' },
+                    grid: { color: 'rgba(0, 255, 200, 0.1)' }
+                },
+                x: {
+                    ticks: { color: '#b0b0b0' },
+                    grid: { color: 'rgba(0, 255, 200, 0.1)' }
+                }
+            }
+        }
+    });
+}
+
+function createDistributionChart(categories) {
+    const ctx = document.getElementById('distributionChart');
+    if (ctx.chart) ctx.chart.destroy();
+    
+    ctx.chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: categories.map(c => c.category),
+            datasets: [{
+                data: categories.map(c => c.amount),
+                backgroundColor: [
+                    '#ff6384', '#36a2eb', '#ffce56', '#4bc0c0', '#9966ff'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#00ffd5' }
+                }
+            }
+        }
+    });
+}
+
+function markBillPaid(billId) {
+    fetch(`/bills/${billId}/pay`, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            alert('Bill marked as paid!');
+            loadBillsData();
+        });
+}
+
+function dismissAlert(alertId) {
+    fetch(`/alerts/${alertId}/dismiss`, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            loadAlerts();
+        });
+}
+
+function submitBudget(e) { e.preventDefault(); alert('Budget set!'); closeModal('addBudgetModal'); loadBudgetData(); }
+function submitBill(e) { e.preventDefault(); alert('Bill reminder added!'); closeModal('addBillModal'); loadBillsData(); }
+function submitGoal(e) { e.preventDefault(); alert('Goal created!'); closeModal('addGoalModal'); loadGoalsData(); }
+function submitRecurring(e) { e.preventDefault(); alert('Recurring expense added!'); closeModal('addRecurringModal'); }
+
+// ===== CREDIT CARDS =====
+function loadCreditCards() {
+    fetch('/credit-cards').then(r => r.json()).then(data => {
+        if (!data.success) return;
+        document.getElementById('cc_total_limit').textContent = '\u20b9' + data.total_limit.toFixed(2);
+        document.getElementById('cc_total_used').textContent = '\u20b9' + data.total_used.toFixed(2);
+        document.getElementById('cc_total_available').textContent = '\u20b9' + data.total_available.toFixed(2);
+        renderCardsList(data.cards);
+    });
+}
+
+function renderCardsList(cards) {
+    const el = document.getElementById('cardsList');
+    if (!cards.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">\ud83d\udcb3</div><p>No cards added yet</p></div>';
+        return;
+    }
+    el.innerHTML = cards.map(c => {
+        const utilColor = c.utilization > 80 ? '#ff4444' : c.utilization > 50 ? '#ffcc00' : '#00ffd5';
+        const dueInfo = c.due_date ? `Due: ${c.due_date}` : 'No due date set';
+        return `
+        <div class="budget-item" style="border-left:4px solid ${utilColor}; margin-bottom:15px;">
+            <div class="budget-header">
+                <div>
+                    <span class="budget-category">\ud83d\udcb3 ${c.card_name}</span>
+                    <span style="color:#b0b0b0; font-size:0.85em; margin-left:8px;">${c.bank_name}${c.last4 ? ' \u2022\u2022\u2022\u2022 '+c.last4 : ''}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="action-btn" onclick="openChargeModal(${c.id},'${c.card_name}',${c.available})">\ud83d\udcb8 Charge</button>
+                    <button class="action-btn" onclick="openPayModal(${c.id},'${c.card_name}',${c.used_amount},${c.min_payment})">\u2705 Pay</button>
+                    <button class="action-btn" onclick="openEditCardModal(${c.id},'${c.card_name}','${c.bank_name}','${c.last4||''}',${c.credit_limit},'${c.due_date||''}',${c.min_payment},${c.interest_rate})">\u270f\ufe0f</button>
+                    <button class="action-btn" style="color:#ff6666;" onclick="deleteCard(${c.id})">\ud83d\uddd1\ufe0f</button>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:${Math.min(c.utilization,100)}%; background:linear-gradient(90deg,${utilColor},${utilColor}aa);"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88em; color:#b0b0b0; margin-top:6px;">
+                <span>Used: <strong style="color:#ff9999;">\u20b9${c.used_amount.toFixed(2)}</strong> / Limit: <strong style="color:#00ffd5;">\u20b9${c.credit_limit.toFixed(2)}</strong></span>
+                <span>Available: <strong style="color:#00ffd5;">\u20b9${c.available.toFixed(2)}</strong></span>
+                <span style="color:${c.utilization>80?'#ff4444':'#b0b0b0'}">${c.utilization}% used</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.82em; color:#b0b0b0; margin-top:4px;">
+                <span>${dueInfo}</span>
+                <span>Min Pay: \u20b9${c.min_payment.toFixed(2)}</span>
+                <span>Rate: ${c.interest_rate}% p.a.</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function openAddCardModal() {
+    document.getElementById('addCardModal').style.display = 'block';
+}
+
+function submitAddCard(e) {
+    e.preventDefault();
+    fetch('/credit-cards/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            card_name: document.getElementById('cc_name').value.trim(),
+            bank_name: document.getElementById('cc_bank').value.trim(),
+            last4: document.getElementById('cc_last4').value.trim(),
+            credit_limit: document.getElementById('cc_limit').value,
+            due_date: document.getElementById('cc_due').value,
+            min_payment: document.getElementById('cc_minpay').value || 0,
+            interest_rate: document.getElementById('cc_rate').value || 0
+        })
+    }).then(r => r.json()).then(data => {
+        if (!data.success) { alert('Error: ' + data.message); return; }
+        closeModal('addCardModal'); e.target.reset(); loadCreditCards();
+    });
+}
+
+function openEditCardModal(id, name, bank, last4, limit, due, minpay, rate) {
+    document.getElementById('edit_cc_id').value = id;
+    document.getElementById('edit_cc_name').value = name;
+    document.getElementById('edit_cc_bank').value = bank;
+    document.getElementById('edit_cc_last4').value = last4;
+    document.getElementById('edit_cc_limit').value = limit;
+    document.getElementById('edit_cc_due').value = due;
+    document.getElementById('edit_cc_minpay').value = minpay;
+    document.getElementById('edit_cc_rate').value = rate;
+    document.getElementById('editCardModal').style.display = 'block';
+}
+
+function submitEditCard(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit_cc_id').value;
+    fetch(`/credit-cards/${id}`, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            card_name: document.getElementById('edit_cc_name').value.trim(),
+            bank_name: document.getElementById('edit_cc_bank').value.trim(),
+            last4: document.getElementById('edit_cc_last4').value.trim(),
+            credit_limit: document.getElementById('edit_cc_limit').value,
+            due_date: document.getElementById('edit_cc_due').value,
+            min_payment: document.getElementById('edit_cc_minpay').value || 0,
+            interest_rate: document.getElementById('edit_cc_rate').value || 0
+        })
+    }).then(r => r.json()).then(data => {
+        if (!data.success) { alert('Error: ' + data.message); return; }
+        closeModal('editCardModal'); loadCreditCards();
+    });
+}
+
+function deleteCard(id) {
+    if (!confirm('Delete this card?')) return;
+    fetch(`/credit-cards/${id}`, {method: 'DELETE'}).then(r => r.json()).then(data => {
+        if (!data.success) { alert('Error: ' + data.message); return; }
+        loadCreditCards();
+    });
+}
+
+function openChargeModal(id, name, available) {
+    document.getElementById('charge_cc_id').value = id;
+    document.getElementById('charge_date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('charge_amount').value = '';
+    document.getElementById('charge_desc').value = '';
+    document.getElementById('chargeCardModal').style.display = 'block';
+}
+
+function submitCharge() {
+    const id = document.getElementById('charge_cc_id').value;
+    fetch(`/credit-cards/${id}/charge`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            amount: document.getElementById('charge_amount').value,
+            description: document.getElementById('charge_desc').value.trim(),
+            category: document.getElementById('charge_cat').value,
+            date: document.getElementById('charge_date').value
+        })
+    }).then(r => r.json()).then(data => {
+        if (!data.success) { alert('Error: ' + data.message); return; }
+        closeModal('chargeCardModal'); loadCreditCards(); loadTransactions();
+    });
+}
+
+function openPayModal(id, name, used, minpay) {
+    document.getElementById('pay_cc_id').value = id;
+    document.getElementById('pay_cc_info').textContent =
+        `${name} — Outstanding: \u20b9${used.toFixed(2)} | Min Payment: \u20b9${minpay.toFixed(2)}`;
+    document.getElementById('pay_amount').value = minpay || '';
+    document.getElementById('payCardModal').style.display = 'block';
+}
+
+function submitPayment() {
+    const id = document.getElementById('pay_cc_id').value;
+    fetch(`/credit-cards/${id}/payment`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({amount: document.getElementById('pay_amount').value})
+    }).then(r => r.json()).then(data => {
+        if (!data.success) { alert('Error: ' + data.message); return; }
+        alert(data.message); closeModal('payCardModal'); loadCreditCards();
+    });
+}
+
+// ===== AI INSIGHTS =====
+function loadAIInsights() {
+    // Load prediction
+    fetch('/ai/predict').then(r => r.json()).then(data => {
+        if (!data.success) return;
+        const p = data.data;
+        const statusEl = document.getElementById('ai_prediction_status');
+        const colors = {safe: '#00ffd5', warning: '#ffcc00', danger: '#ff4444'};
+        const icons = {safe: '\u2705', warning: '\u26a0\ufe0f', danger: '\ud83d\udea8'};
+        statusEl.innerHTML = `<span style="color:${colors[p.status]};font-size:1.3em;">${icons[p.status]} ${p.will_exceed ? 'Will EXCEED salary!' : p.status === 'warning' ? 'Approaching limit' : 'On track'}</span>`;
+        document.getElementById('ai_prediction_detail').innerHTML =
+            `Spent \u20b9${p.spent_so_far.toLocaleString()} in ${p.days_passed} days &bull; ` +
+            `Daily rate: \u20b9${p.daily_rate.toLocaleString()} &bull; ` +
+            `Projected: <strong style="color:${colors[p.status]}">\u20b9${p.projected_monthly.toLocaleString()}</strong> / \u20b9${p.income.toLocaleString()}` +
+            (p.will_exceed ? ` &bull; <span style="color:#ff4444;">Overshoot: \u20b9${p.overshoot.toLocaleString()}</span>` : '');
+        const bar = document.getElementById('ai_prediction_bar');
+        bar.style.width = Math.min(p.projected_pct_of_income, 100) + '%';
+        bar.style.background = `linear-gradient(90deg, ${colors[p.status]}, ${colors[p.status]}aa)`;
+        document.getElementById('ai_prediction_pct').textContent = `${p.projected_pct_of_income}% of income projected to be spent`;
+    });
+
+    // Load anomalies
+    fetch('/ai/anomalies').then(r => r.json()).then(data => {
+        if (!data.success) return;
+        const d = data.data;
+        const el = document.getElementById('ai_anomalies_list');
+        if (!d.anomalies.length) {
+            el.innerHTML = '<span style="color:#00ffd5;">\u2705 No unusual spending detected this month.</span>';
+        } else {
+            el.innerHTML = d.anomalies.map(a => {
+                const c = a.severity === 'high' ? '#ff4444' : a.severity === 'medium' ? '#ffcc00' : '#00ffd5';
+                return `<div class="alert-box" style="background:rgba(${a.severity==='high'?'255,68,68':'255,204,0'},0.1);border-left:3px solid ${c};margin:6px 0;">
+                    <span style="color:${c};"><strong>${a.category}</strong>: \u20b9${a.current.toLocaleString()} (+${a.pct_increase}% vs avg \u20b9${a.avg_3month.toLocaleString()})</span>
+                </div>`;
+            }).join('');
+        }
+        if (d.ai_comment) {
+            document.getElementById('ai_anomaly_comment').textContent = '\ud83e\udd16 ' + d.ai_comment;
+        }
+    });
+
+    // Load smart alerts
+    fetch('/alerts/smart').then(r => r.json()).then(data => {
+        if (!data.success) return;
+        const el = document.getElementById('smart_alerts_list');
+        if (!data.alerts.length) {
+            el.innerHTML = '<span style="color:#00ffd5;">\u2705 No active alerts. Finances look good!</span>';
+        } else {
+            el.innerHTML = data.alerts.map(a => {
+                const cls = a.severity === 'critical' ? 'alert-high' : a.severity === 'high' ? 'alert-high' : a.severity === 'medium' ? 'alert-medium' : 'alert-low';
+                return `<div class="alert-box ${cls}">
+                    <span>${a.message}</span>
+                    <button class="dismiss-btn" onclick="dismissSmartAlert('${a.id}', this)">\u2715</button>
+                </div>`;
+            }).join('');
+        }
+    });
+
+    // Load budget suggestions
+    fetch('/ai/budget-suggestions').then(r => r.json()).then(data => {
+        if (!data.success) return;
+        const el = document.getElementById('ai_suggestions');
+        const text = data.data.ai_suggestions || 'No suggestions available. Add income data first.';
+        el.innerHTML = text.replace(/\n/g, '<br>').replace(/(\d+\.)/g, '<strong style="color:#00ffd5;">$1</strong>');
+    });
+}
+
+function refreshAIInsights() {
+    document.getElementById('ai_suggestions').innerHTML = '\u23f3 Analyzing...';
+    loadAIInsights();
+}
+
+function runAlerts() {
+    const msg = document.getElementById('alert_action_msg');
+    msg.textContent = '\u23f3 Running checks...';
+    fetch('/alerts/run', {method: 'POST'}).then(r => r.json()).then(data => {
+        msg.textContent = data.success
+            ? `\u2705 ${data.count} alert(s) checked. Email/push sent if thresholds breached.`
+            : '\u274c Error: ' + data.message;
+        loadAIInsights();
+    });
+}
+
+function sendAlertEmail(type) {
+    const pass = document.getElementById('gmail_app_pass').value.trim();
+    const statusEl = document.getElementById('email_send_status');
+    if (!pass) {
+        statusEl.innerHTML = '<span style="color:#ff9999;">❌ Please enter your Gmail App Password first.</span>';
+        return;
+    }
+    statusEl.innerHTML = '<span style="color:#ffcc00;">⏳ Sending email to panditraushan84@gmail.com...</span>';
+    fetch('/alerts/send-email', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({smtp_pass: pass, type: type})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            statusEl.innerHTML = `<span style="color:#00ffd5;">${data.message}</span>`;
+        } else {
+            statusEl.innerHTML = `<span style="color:#ff9999;">❌ ${data.message}</span>`;
+        }
+    })
+    .catch(e => {
+        statusEl.innerHTML = `<span style="color:#ff9999;">❌ Network error: ${e.message}</span>`;
+    });
+}
+
+function sendWeeklySummary() {
+    const msg = document.getElementById('alert_action_msg');
+    msg.textContent = '\u23f3 Sending...';
+    fetch('/alerts/weekly-summary', {method: 'POST'}).then(r => r.json()).then(data => {
+        msg.textContent = (data.sent ? '\ud83d\udce7 ' : '\u26a0\ufe0f ') + data.message;
+    });
+}
+
+function dismissSmartAlert(alertId, btn) {
+    fetch('/alerts/dismiss', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({alert_id: alertId})
+    }).then(() => { btn.closest('.alert-box').remove(); });
+}
+
+function subscribePush() {
+    const msg = document.getElementById('alert_action_msg');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        msg.textContent = '\u26a0\ufe0f Push notifications not supported in this browser.';
+        return;
+    }
+    fetch('/push/vapid-public-key').then(r => r.json()).then(data => {
+        if (!data.public_key) {
+            msg.textContent = '\u26a0\ufe0f Push not configured (VAPID_PUBLIC_KEY not set on server).';
+            return;
+        }
+        Notification.requestPermission().then(perm => {
+            if (perm !== 'granted') { msg.textContent = '\u274c Notification permission denied.'; return; }
+            navigator.serviceWorker.ready.then(sw => {
+                sw.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: data.public_key
+                }).then(sub => {
+                    fetch('/push/subscribe', {
+                        method: 'POST', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(sub.toJSON())
+                    }).then(() => { msg.textContent = '\ud83d\udcf2 Push notifications enabled!'; });
+                }).catch(e => { msg.textContent = '\u274c Push subscribe failed: ' + e.message; });
+            });
+        });
+    });
+}
+
+// ===== SUBSCRIPTIONS =====
+function loadSubscriptions() {
+    fetch('/subscriptions').then(r => r.json()).then(data => {
+        if (!data.success) return;
+        const subs = data.subscriptions;
+        const active = subs.filter(s => s.status === 'active');
+        document.getElementById('sub_active_count').textContent = active.length;
+        document.getElementById('sub_monthly_cost').textContent = 'Rs.' + data.total_monthly.toLocaleString();
+        document.getElementById('sub_total_badge').textContent = subs.length + ' total';
+        renderSubList(subs);
+    });
+}
+
+function renderSubList(subs) {
+    const el = document.getElementById('sub_list');
+    if (!subs.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#128260;</div><p>No subscriptions yet. Click Auto-Detect or Add Manually.</p></div>';
+        return;
+    }
+    const freqLabel = {monthly: '/mo', yearly: '/yr', weekly: '/wk'};
+    const statusColor = {active: '#00ffd5', cancelled: '#ff9999', paused: '#ffcc00'};
+    el.innerHTML = subs.map(s => {
+        const color = statusColor[s.status] || '#b0b0b0';
+        const badge = s.auto_detected ? '<span style="font-size:0.7em;padding:2px 7px;border-radius:10px;background:rgba(0,255,200,0.15);color:#00ffd5;margin-left:6px;">Auto-detected</span>' : '';
+        return `<div class="budget-item" style="border-left:3px solid ${color};margin-bottom:10px;">
+            <div class="budget-header">
+                <div>
+                    <span class="budget-category">&#128260; ${s.name}</span>${badge}
+                    <div style="color:#b0b0b0;font-size:0.82em;margin-top:3px;">${s.category} &bull; Last charged: ${s.last_charged || 'Unknown'}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="color:${color};font-weight:bold;font-size:1.1em;">Rs.${s.amount.toLocaleString()}${freqLabel[s.frequency] || ''}</span>
+                    <span style="font-size:0.78em;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,0.3);color:${color};">${s.status}</span>
+                    ${s.status === 'active' ? `<button class="action-btn" style="color:#ffcc00;" onclick="cancelSub(${s.id},'${s.name}')">&#10006; Cancel</button>` : ''}
+                    <button class="action-btn" style="color:#ff6666;" onclick="deleteSub(${s.id})">&#128465;</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function detectSubscriptions() {
+    const msg = document.getElementById('sub_action_msg');
+    msg.innerHTML = '<span style="color:#ffcc00;">&#9203; Scanning transactions for recurring payments...</span>';
+    fetch('/subscriptions/detect', {method: 'POST'})
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) { msg.innerHTML = `<span style="color:#ff9999;">&#10060; ${data.message}</span>`; return; }
+            msg.innerHTML = `<span style="color:#00ffd5;">&#10003; ${data.message}</span>`;
+            loadSubscriptions();
+        })
+        .catch(e => { msg.innerHTML = `<span style="color:#ff9999;">&#10060; ${e.message}</span>`; });
+}
+
+function openAddSubModal() { document.getElementById('addSubModal').style.display = 'block'; }
+
+function submitAddSub(e) {
+    e.preventDefault();
+    fetch('/subscriptions/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: document.getElementById('sub_name').value.trim(),
+            amount: parseFloat(document.getElementById('sub_amount').value),
+            frequency: document.getElementById('sub_frequency').value,
+            category: document.getElementById('sub_category').value
+        })
+    }).then(r => r.json()).then(data => {
+        if (!data.success) { alert(data.message); return; }
+        closeModal('addSubModal');
+        e.target.reset();
+        loadSubscriptions();
+    });
+}
+
+function cancelSub(id, name) {
+    if (!confirm(`Cancel "${name}"?`)) return;
+    fetch(`/subscriptions/${id}/cancel`, {method: 'POST'})
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) { alert(data.message); return; }
+            loadSubscriptions();
+            loadSuggestions();
+        });
+}
+
+function deleteSub(id) {
+    if (!confirm('Delete this subscription record?')) return;
+    fetch(`/subscriptions/${id}`, {method: 'DELETE'})
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) { alert(data.message); return; }
+            loadSubscriptions();
+        });
+}
+
+function loadSuggestions() {
+    const card = document.getElementById('sub_suggestions_card');
+    const advEl = document.getElementById('sub_ai_advice');
+    const listEl = document.getElementById('sub_suggestions_list');
+    const unusedEl = document.getElementById('sub_unused_count');
+    card.style.display = 'block';
+    advEl.innerHTML = '<span style="color:#ffcc00;">&#9203; AI is analysing your subscriptions...</span>';
+    listEl.innerHTML = '';
+    fetch('/subscriptions/suggestions').then(r => r.json()).then(data => {
+        if (!data.success) { advEl.innerHTML = `<span style="color:#ff9999;">${data.message}</span>`; return; }
+        const d = data.data;
+        unusedEl.textContent = d.unused_count;
+        advEl.innerHTML = `<div style="background:rgba(0,255,200,0.07);border-left:3px solid #00ffd5;padding:12px;border-radius:6px;">&#129302; ${d.ai_advice}</div>`;
+        if (!d.suggestions.length) {
+            listEl.innerHTML = '<p style="color:#00ffd5;">&#10003; All subscriptions appear to be in use.</p>';
+            return;
+        }
+        listEl.innerHTML = d.suggestions.map(s => `
+            <div class="alert-box alert-medium" style="margin:8px 0;">
+                <div>
+                    <strong style="color:#ffcc00;">&#128161; ${s.name}</strong>
+                    <span style="color:#b0b0b0;font-size:0.85em;margin-left:8px;">Rs.${s.amount}/${s.frequency} &bull; ${s.reason}</span>
+                </div>
+                <button class="action-btn" style="color:#ffcc00;white-space:nowrap;" onclick="cancelSub(${s.id},'${s.name}')">Cancel</button>
+            </div>`).join('');
+    });
+}
+
+// ===== AI BUDGET PLANNER =====
+let _bpCurrentPlan = null;
+let _bpRejected = {};   // tracks which categories the user rejected this session
+
+function generateBudgetPlan() {
+    const income = parseFloat(document.getElementById('bp_income').value);
+    const status = document.getElementById('bp_status');
+    if (!income || income <= 0) { status.innerHTML = '<span style="color:#ff9999;">Enter a valid income.</span>'; return; }
+    status.innerHTML = '<span style="color:#ffcc00;">&#9203; Generating budget...</span>';
+    _bpRejected = {};
+    fetch('/ai/budget-planner/generate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({income})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) {
+            status.innerHTML = `<span style="color:#ff9999;">&#10060; ${data.message}</span>`;
+            return;
+        }
+        status.innerHTML = '<span style="color:#00ffd5;">&#10003; Budget generated!</span>';
+        _bpCurrentPlan = data.data;
+        renderBudgetPlan(data.data);
+        loadBudgetLearningStats();
+    })
+    .catch(e => { status.innerHTML = `<span style="color:#ff9999;">&#10060; ${e.message}</span>`; });
+}
+
+function renderBudgetPlan(plan) {
+    document.getElementById('bp_result_card').style.display = 'block';
+    document.getElementById('bp_month').textContent = plan.month;
+
+    const unalloc = plan.unallocated;
+    document.getElementById('bp_unallocated_badge').textContent =
+        unalloc >= 0
+            ? `Rs.${unalloc.toLocaleString()} unallocated`
+            : `Over by Rs.${Math.abs(unalloc).toLocaleString()}`;
+
+    document.getElementById('bp_rationale').textContent = plan.rationale
+        ? '&#129302; ' + plan.rationale
+        : 'AI rationale unavailable.';
+
+    const rows = document.getElementById('bp_budget_rows');
+    const recent = plan.recent_spending || {};
+    rows.innerHTML = Object.entries(plan.budget).map(([cat, amt]) => {
+        const pct = plan.income > 0 ? ((amt / plan.income) * 100).toFixed(1) : 0;
+        const recentAmt = recent[cat] ? `<span style="color:#888;font-size:0.78em;"> (avg Rs.${Math.round(recent[cat]).toLocaleString()})</span>` : '';
+        return `
+        <div class="budget-item" style="margin-bottom:10px;" id="bp_row_${cat}">
+            <div class="budget-header">
+                <span class="budget-category">${cat}${recentAmt}</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="number" id="bp_override_${cat}"
+                        data-original="${amt}"
+                        value="${amt}" min="0" step="100"
+                        style="width:110px;padding:5px 8px;background:rgba(0,0,0,0.4);border:1px solid #00ffd5;border-radius:5px;color:white;font-size:0.9em;"
+                        onchange="markOverride('${cat}')">
+                    <span style="color:#b0b0b0;font-size:0.85em;">${pct}%</span>
+                    <button class="action-btn" style="color:#ff6666;font-size:0.8em;"
+                        id="bp_reject_btn_${cat}"
+                        onclick="rejectCategory('${cat}', ${amt})">&#10005; Reject</button>
+                </div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(pct,100)}%;"></div></div>
+        </div>`;
+    }).join('');
+}
+
+function markOverride(cat) {
+    const row = document.getElementById(`bp_row_${cat}`);
+    if (row) row.style.borderLeft = '3px solid #ffcc00';
+}
+
+function rejectCategory(cat, suggested) {
+    if (!_bpCurrentPlan) return;
+    _bpRejected[cat] = true;
+    // Save rejection immediately
+    fetch('/ai/budget-planner/feedback', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            month: _bpCurrentPlan.month,
+            category: cat,
+            suggested: suggested,
+            accepted: false
+        })
+    });
+    // Visual feedback
+    const row = document.getElementById(`bp_row_${cat}`);
+    if (row) {
+        row.style.opacity = '0.4';
+        row.style.borderLeft = '3px solid #ff4444';
+        const btn = document.getElementById(`bp_reject_btn_${cat}`);
+        if (btn) { btn.textContent = 'Rejected'; btn.disabled = true; }
+        const input = document.getElementById(`bp_override_${cat}`);
+        if (input) input.disabled = true;
+    }
+}
+
+function submitAllFeedback() {
+    if (!_bpCurrentPlan) return;
+    const promises = [];
+    for (const [cat, originalAmt] of Object.entries(_bpCurrentPlan.budget)) {
+        if (_bpRejected[cat]) continue;   // skip already-rejected rows
+        const overrideEl = document.getElementById(`bp_override_${cat}`);
+        const overrideVal = overrideEl ? parseFloat(overrideEl.value) : originalAmt;
+        // Only send user_override when the value actually changed from the AI suggestion
+        const hasOverride = !isNaN(overrideVal) && Math.abs(overrideVal - originalAmt) > 0.01;
+        promises.push(
+            fetch('/ai/budget-planner/feedback', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    month: _bpCurrentPlan.month,
+                    category: cat,
+                    suggested: originalAmt,
+                    accepted: true,
+                    user_override: hasOverride ? overrideVal : null
+                })
+            })
+        );
+    }
+    if (!promises.length) {
+        document.getElementById('bp_status').innerHTML =
+            '<span style="color:#ffcc00;">All categories were rejected — nothing to save.</span>';
+        return;
+    }
+    Promise.all(promises).then(() => {
+        document.getElementById('bp_status').innerHTML =
+            '<span style="color:#00ffd5;">&#10003; Feedback saved! AI will adapt next generation.</span>';
+        loadBudgetLearningStats();
+    });
+}
+
+function loadBudgetLearningStats() {
+    const el = document.getElementById('bp_learning_stats');
+    if (!el) return;
+    fetch('/ai/budget-planner/stats').then(r => r.json()).then(data => {
+        if (!data.success || !data.stats || !data.stats.length) {
+            el.innerHTML = '<span style="color:#b0b0b0;">No learning data yet. Generate a budget and give feedback to start adapting.</span>';
+            return;
+        }
+        el.innerHTML = data.stats.map(s => {
+            const rate = s.total > 0 ? Math.round((s.accepted / s.total) * 100) : 0;
+            const override = s.avg_override != null
+                ? ` &rarr; avg Rs.${Math.round(s.avg_override).toLocaleString()}`
+                : '';
+            const rateColor = rate >= 70 ? '#00ffd5' : rate >= 40 ? '#ffcc00' : '#ff9999';
+            return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,255,200,0.1);">
+                <span style="color:#00ffd5;">${s.category}</span>
+                <span style="color:${rateColor};">${s.accepted}/${s.total} accepted (${rate}%)${override}</span>
+            </div>`;
+        }).join('');
+    }).catch(() => {
+        if (el) el.innerHTML = '<span style="color:#ff9999;">Could not load stats.</span>';
+    });
+}
+
+// Close modals on outside click
+window.onclick = function(event) {
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => { if (event.target === modal) modal.style.display = 'none'; });
+}
+
+// Load initial data
+loadTransactions();
+loadBudgetData();
+loadBillsData();
+loadGoalsData();
+</script>
+
+</body>
+</html>

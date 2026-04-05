@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spending Behavior - FinanceAI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            color:white; min-height:100vh; padding:30px 20px;
+        }
+        .navbar {
+            display:flex; justify-content:space-between; align-items:center;
+            margin-bottom:30px; padding-bottom:16px;
+            border-bottom:1px solid rgba(0,255,200,0.2);
+        }
+        .brand { font-size:1.3em; font-weight:bold; color:#00ffd5; }
+        .nav-links { display:flex; gap:12px; flex-wrap:wrap; }
+        .nav-links a {
+            color:#00ffd5; text-decoration:none; font-size:0.88em;
+            padding:6px 12px; border-radius:6px;
+            border:1px solid rgba(0,255,200,0.3); transition:all 0.2s;
+        }
+        .nav-links a:hover { background:rgba(0,255,200,0.15); }
+        .nav-links a.active { background:#11998e; color:white; border-color:#11998e; font-weight:bold; }
+
+        .page-header { text-align:center; margin-bottom:28px; }
+        .page-header h1 { font-size:2.2em; color:#38ef7d; margin-bottom:8px; }
+        .page-header p { color:#b0b0b0; font-size:1em; }
+
+        .scan-bar {
+            background:rgba(56,239,125,0.07); border:1px solid rgba(56,239,125,0.25);
+            border-radius:12px; padding:18px 24px; margin-bottom:24px;
+            display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+        }
+        .scan-bar p { color:#b0b0b0; font-size:0.9em; }
+        .btn-scan {
+            padding:11px 26px; background:linear-gradient(135deg,#11998e,#38ef7d);
+            color:#0f2027; border:none; border-radius:8px;
+            font-weight:bold; font-size:1em; cursor:pointer; transition:all 0.2s;
+        }
+        .btn-scan:hover { transform:translateY(-2px); box-shadow:0 4px 15px rgba(56,239,125,0.35); }
+        .btn-scan:disabled { background:#555; color:#999; cursor:not-allowed; transform:none; }
+        #scan_status { font-size:0.88em; margin-top:6px; min-height:18px; }
+
+        #results { display:none; }
+
+        .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; margin-bottom:20px; }
+        .card {
+            background:rgba(255,255,255,0.05); border-radius:14px;
+            padding:20px; border:1px solid rgba(255,255,255,0.1);
+        }
+        .card h3 { color:#38ef7d; margin-bottom:14px; font-size:1em; display:flex; align-items:center; gap:8px; }
+
+        /* Pattern cards */
+        .pattern-item {
+            background:rgba(0,0,0,0.3); border-radius:8px;
+            padding:14px; margin:8px 0;
+        }
+        .pattern-item.high  { border-left:4px solid #ff4444; }
+        .pattern-item.medium{ border-left:4px solid #ffcc00; }
+        .pattern-item.low   { border-left:4px solid #38ef7d; }
+        .pattern-title { font-weight:bold; color:#e0e0e0; margin-bottom:5px; font-size:0.95em; }
+        .pattern-insight { color:#b0b0b0; font-size:0.85em; line-height:1.6; }
+        .sev-badge {
+            display:inline-block; padding:2px 9px; border-radius:10px;
+            font-size:0.72em; font-weight:bold; margin-left:8px;
+        }
+        .sev-high   { background:rgba(255,68,68,0.2);   color:#ff6b6b; }
+        .sev-medium { background:rgba(255,204,0,0.2);   color:#ffcc00; }
+        .sev-low    { background:rgba(56,239,125,0.15); color:#38ef7d; }
+
+        /* Chart containers */
+        .chart-wrap { position:relative; height:240px; margin-top:10px; }
+
+        /* TOD bars */
+        .tod-bar-row {
+            display:flex; align-items:center; gap:10px;
+            padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.06);
+            font-size:0.85em;
+        }
+        .tod-bar-row:last-child { border-bottom:none; }
+        .tod-label { width:160px; color:#b0b0b0; flex-shrink:0; }
+        .tod-bar-bg { flex:1; background:rgba(0,0,0,0.3); border-radius:4px; height:10px; overflow:hidden; }
+        .tod-bar-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,#11998e,#38ef7d); transition:width 0.5s; }
+        .tod-pct { width:40px; text-align:right; color:#e0e0e0; font-weight:bold; }
+
+        .ai-box {
+            background:rgba(56,239,125,0.06); border-left:3px solid #38ef7d;
+            border-radius:8px; padding:14px 18px; color:#e0e0e0;
+            line-height:1.85; font-size:0.92em;
+        }
+
+        .empty-state { text-align:center; padding:40px; color:#b0b0b0; }
+        .empty-state .icon { font-size:3em; margin-bottom:12px; }
+
+        .summary-stats {
+            display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+            gap:14px; margin-bottom:20px;
+        }
+        .stat-box {
+            background:rgba(255,255,255,0.05); border-radius:10px;
+            padding:14px; text-align:center; border:1px solid rgba(255,255,255,0.08);
+        }
+        .stat-box .lbl { color:#b0b0b0; font-size:0.8em; margin-bottom:5px; }
+        .stat-box .val { font-size:1.5em; font-weight:bold; color:#38ef7d; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="brand">&#128176; FinanceAI</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/input">Input Data</a>
+        <a href="/features">Advanced Features</a>
+        <a href="/spending-behavior" class="active">&#128200; Spending Behavior</a>
+    </div>
+</div>
+
+<div class="page-header">
+    <h1>&#128200; Spending Behavior Analysis</h1>
+    <p>Detects patterns in your last 90 days — weekend overspending, night-time habits, peak days &amp; trends</p>
+</div>
+
+<div class="scan-bar">
+    <div>
+        <p>Analyses your transaction history to find hidden spending patterns and gives you actionable insights.</p>
+        <div id="scan_status"></div>
+    </div>
+    <button class="btn-scan" id="scan_btn" onclick="runAnalysis()">&#128269; Analyse Behaviour</button>
+</div>
+
+<div id="results">
+
+    <!-- Summary stats -->
+    <div class="summary-stats" id="summary_stats"></div>
+
+    <!-- AI Summary -->
+    <div class="card" style="margin-bottom:20px;">
+        <h3>&#129302; AI Behaviour Summary</h3>
+        <div class="ai-box" id="ai_summary"></div>
+    </div>
+
+    <div class="grid2">
+
+        <!-- Detected patterns -->
+        <div class="card">
+            <h3>&#9888; Detected Patterns</h3>
+            <div id="patterns_list"></div>
+        </div>
+
+        <!-- Time of day -->
+        <div class="card">
+            <h3>&#128336; Spending by Time of Day</h3>
+            <div id="tod_bars"></div>
+        </div>
+
+        <!-- Day of week chart -->
+        <div class="card" style="grid-column:1/-1;">
+            <h3>&#128197; Spending by Day of Week</h3>
+            <div class="chart-wrap">
+                <canvas id="dow_chart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+let dowChart = null;
+
+function runAnalysis() {
+    const btn = document.getElementById('scan_btn');
+    const status = document.getElementById('scan_status');
+    btn.disabled = true;
+    btn.textContent = '&#9203; Analysing...';
+    status.innerHTML = '<span style="color:#ffcc00;">&#9203; Scanning 90 days of transactions...</span>';
+    document.getElementById('results').style.display = 'none';
+
+    fetch('/api/spending-behavior')
+        .then(r => r.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.textContent = '&#128269; Analyse Behaviour';
+            if (!data.success) {
+                status.innerHTML = `<span style="color:#ff9999;">&#10060; ${data.message}</span>`;
+                return;
+            }
+            const d = data.data;
+            if (!d.has_data) {
+                status.innerHTML = `<span style="color:#ffcc00;">&#9888; ${d.message}</span>`;
+                return;
+            }
+            status.innerHTML = `<span style="color:#38ef7d;">&#10003; Analysis complete &mdash; ${d.transactions_analysed} transactions scanned</span>`;
+            renderResults(d);
+        })
+        .catch(e => {
+            btn.disabled = false;
+            btn.textContent = '&#128269; Analyse Behaviour';
+            status.innerHTML = `<span style="color:#ff9999;">&#10060; ${e.message}</span>`;
+        });
+}
+
+function renderResults(d) {
+    document.getElementById('results').style.display = 'block';
+
+    // Summary stats
+    document.getElementById('summary_stats').innerHTML = `
+        <div class="stat-box"><div class="lbl">Total Spent (90 days)</div><div class="val">Rs.${d.total_spent.toLocaleString()}</div></div>
+        <div class="stat-box"><div class="lbl">Transactions</div><div class="val">${d.transactions_analysed}</div></div>
+        <div class="stat-box"><div class="lbl">Patterns Found</div><div class="val">${d.patterns.length}</div></div>
+        <div class="stat-box"><div class="lbl">Period</div><div class="val" style="font-size:1em;">Last 90 days</div></div>
+    `;
+
+    // AI summary
+    document.getElementById('ai_summary').textContent = d.ai_summary || 'No summary available.';
+
+    // Patterns
+    const pEl = document.getElementById('patterns_list');
+    if (!d.patterns.length) {
+        pEl.innerHTML = '<div class="empty-state"><div class="icon">&#10003;</div><p style="color:#38ef7d;">No strong spending patterns detected. Your habits look balanced!</p></div>';
+    } else {
+        const sevLabel = {high:'&#128308; HIGH', medium:'&#128992; MEDIUM', low:'&#128994; LOW'};
+        const sevClass = {high:'sev-high', medium:'sev-medium', low:'sev-low'};
+        pEl.innerHTML = d.patterns.map(p => `
+            <div class="pattern-item ${p.severity}">
+                <div class="pattern-title">
+                    ${p.icon} ${p.title}
+                    <span class="sev-badge ${sevClass[p.severity]}">${sevLabel[p.severity]}</span>
+                </div>
+                <div class="pattern-insight">${p.insight}</div>
+            </div>
+        `).join('');
+    }
+
+    // Time of day bars
+    const maxTod = Math.max(...d.tod_breakdown.map(t => t.pct), 1);
+    document.getElementById('tod_bars').innerHTML = d.tod_breakdown.map(t => `
+        <div class="tod-bar-row">
+            <div class="tod-label">${t.period}</div>
+            <div class="tod-bar-bg">
+                <div class="tod-bar-fill" style="width:${(t.pct / maxTod * 100).toFixed(1)}%;"></div>
+            </div>
+            <div class="tod-pct">${t.pct}%</div>
+        </div>
+        <div style="color:#888;font-size:0.78em;padding:0 0 6px 170px;">Rs.${t.total.toLocaleString()} &bull; ${t.count} txns</div>
+    `).join('');
+
+    // Day of week chart
+    if (dowChart) dowChart.destroy();
+    const WEEKEND_COLOR = 'rgba(255,99,132,0.8)';
+    const WEEKDAY_COLOR = 'rgba(56,239,125,0.7)';
+    const bgColors = d.dow_breakdown.map((_, i) => i >= 5 ? WEEKEND_COLOR : WEEKDAY_COLOR);
+    dowChart = new Chart(document.getElementById('dow_chart'), {
+        type: 'bar',
+        data: {
+            labels: d.dow_breakdown.map(x => x.day.slice(0,3)),
+            datasets: [{
+                label: 'Total Spent (Rs.)',
+                data: d.dow_breakdown.map(x => x.total),
+                backgroundColor: bgColors,
+                borderRadius: 6,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` Rs.${ctx.parsed.y.toLocaleString()} (${d.dow_breakdown[ctx.dataIndex].pct}%)`,
+                        afterLabel: ctx => `${d.dow_breakdown[ctx.dataIndex].count} transactions`
+                    }
+                }
+            },
+            scales: {
+                x: { ticks: { color:'#e0e0e0' }, grid: { color:'rgba(255,255,255,0.06)' } },
+                y: {
+                    ticks: { color:'#e0e0e0', callback: v => 'Rs.' + v.toLocaleString() },
+                    grid: { color:'rgba(255,255,255,0.06)' }
+                }
+            }
+        }
+    });
+
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Finance_AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 32, 39, 0.9);
+            padding: 15px 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 255, 213, 0.3);
+        }
+        .navbar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .navbar .logo h1 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+        .navbar .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        .navbar a {
+            color: #00ffd5;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .navbar a:hover {
+            color: #00cccc;
+        }
+        .hero {
+            margin-top: 80px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="container">
+        <div class="logo">
+            <h1>💰 Finance_AI</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/input">Input Data</a>
+            <a href="/chat">Chat with AI</a>
+            <a href="/features">Features</a>
+        </div>
+    </div>
+</div>
+
+<div class="hero">
+    <div class="logo">
+        <h1>💰 Finance_AI</h1>
+        <p>Take Control of Your Finance with AI</p>
+    </div>
+
+    <div class="hero-content">
+        <div class="left">
+            <h2>Track, Manage & Get Smart AI Suggestions</h2>
+            <a href="/input"><button class="btn">Get Started Now →</button></a>
+        </div>
+
+        <div class="right">
+            <div class="card">
+                <div class="icon">📊</div>
+                <h3>Smart Analysis</h3>
+                <p>AI-powered insights for your finances</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FinanceAI Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 20px;
+            color: #00ffd5;
+        }
+
+        .main {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .content {
+            width: 75%;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+
+        /* RIGHT SIDEBAR */
+        .sidebar {
+            width: 25%;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            box-shadow: -5px 0 20px rgba(0,255,200,0.2);
+        }
+
+        .feature-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 10px;
+            border: none;
+            background: #00ffd5;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .feature-btn:hover {
+            background: #00c9aa;
+        }
+
+        /* CARDS */
+        .cards {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 15px;
+            width: 20%;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,255,200,0.2);
+        }
+
+        .card.loss-card {
+            background: rgba(255,68,68,0.15);
+            box-shadow: 0 0 20px rgba(255,68,68,0.5);
+            border: 2px solid rgba(255,68,68,0.6);
+        }
+
+        .card.loss-card h2 {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .card.loss-zero {
+            box-shadow: 0 0 20px rgba(0,255,200,0.2);
+        }
+
+        .card.loss-zero h2 {
+            color: #00ffd5;
+        }
+
+        /* GRAPHS */
+        .graphs {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px;
+        }
+
+        .graph-box {
+            width: 45%;
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 20px;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .graph-box h3 {
+            color: #00ffd5;
+            margin-bottom: 14px;
+        }
+
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+
+        .no-data-msg {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 280px;
+            color: #b0b0b0;
+            font-size: 0.95em;
+            text-align: center;
+        }
+
+        canvas {
+            border-radius: 10px;
+        }
+
+        /* SCORE */
+        .score-box {
+            margin: 30px auto;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 8px solid #00ffd5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 0 30px #00ffd5;
+        }
+
+        /* HEALTH */
+        .health {
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .good { color: #00ffcc; }
+        .avg { color: #ffcc00; }
+        .bad { color: #ff4444; }
+
+        /* 🔥 FIXED AI BOX */
+        .ai-box {
+            margin: 30px;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.6);
+            border-left: 5px solid #00ffd5;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,255,200,0.3);
+            line-height: 1.7;
+            font-size: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .ai-box h2 {
+            color: #00ffd5;
+        }
+
+        .ai-box p {
+            color: #e6e6e6;
+            text-align: left;
+            white-space: pre-line;
+        }
+
+        .ai-box::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .ai-box::-webkit-scrollbar-thumb {
+            background: #00ffd5;
+            border-radius: 10px;
+        }
+
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a3a3a, #0f2027);
+            margin: 0 auto;
+            padding: 30px;
+            border: 2px solid #00ffd5;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 0 40px rgba(0, 255, 200, 0.5);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: #00ffd5;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .modal-close {
+            color: #00ffd5;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .modal-close:hover {
+            color: #00c9aa;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffd5;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #00ffd5;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            background: rgba(0, 255, 200, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 200, 0.3);
+        }
+
+        .form-group select option {
+            background: #0f2027;
+            color: white;
+        }
+
+        .modal-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .modal-btn-submit {
+            background: #00ffd5;
+            color: #0f2027;
+        }
+
+        .modal-btn-submit:hover {
+            background: #00c9aa;
+        }
+
+        .modal-btn-cancel {
+            background: rgba(255, 68, 68, 0.8);
+            color: white;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #ff4444;
+        }
+
+        .modal-alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .modal-alert.success {
+            background: rgba(0, 255, 200, 0.2);
+            color: #00ffcc;
+            display: block;
+        }
+
+        .modal-alert.error {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+            display: block;
+        }
+
+        /* CHAT MODAL STYLES */
+        .chat-modal-content {
+            background: linear-gradient(135deg, #1a3a3a, #0f2027);
+            margin: 5% auto;
+            padding: 0;
+            border: 2px solid #00ffd5;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            height: 600px;
+            box-shadow: 0 0 40px rgba(0, 255, 200, 0.5);
+            display: flex;
+            flex-direction: column;
+            animation: slideIn 0.3s;
+        }
+
+        .chat-header {
+            background: rgba(0, 255, 200, 0.1);
+            padding: 20px;
+            border-bottom: 2px solid #00ffd5;
+            border-radius: 13px 13px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            color: #00ffd5;
+            margin: 0;
+        }
+
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user {
+            background: #00ffd5;
+            color: #0f2027;
+            align-self: flex-end;
+            font-weight: bold;
+        }
+
+        .chat-message.ai {
+            background: rgba(0, 255, 200, 0.15);
+            color: #e6e6e6;
+            border-left: 3px solid #00ffd5;
+            align-self: flex-start;
+        }
+
+        .chat-footer {
+            padding: 15px;
+            border-top: 2px solid #00ffd5;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #00ffd5;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            background: rgba(0, 255, 200, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 200, 0.3);
+        }
+
+        .chat-send-btn {
+            padding: 12px 20px;
+            background: #00ffd5;
+            color: #0f2027;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .chat-send-btn:hover {
+            background: #00c9aa;
+        }
+
+        /* LOADING SPINNER */
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #00ffd5;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- OVERSPEND ALERT BANNER -->
+{% if summary.loss > 0 %}
+<div id="overspendBanner" style="
+    background: linear-gradient(135deg, rgba(255,30,30,0.95), rgba(180,0,0,0.95));
+    border-bottom: 3px solid #ff4444;
+    padding: 16px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 4px 20px rgba(255,0,0,0.4);
+    animation: pulseRed 2s infinite;
+">
+    <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-size:2em;">🚨</span>
+        <div>
+            <div style="font-size:1.2em; font-weight:bold; color:white;">OVERSPENDING ALERT — Expenses exceed your salary!</div>
+            <div style="color:#ffcccc; font-size:0.95em;">
+                Income: <strong>₹{{ income }}</strong> &nbsp;|&nbsp;
+                Expenses: <strong>₹{{ summary.total_expense }}</strong> &nbsp;|&nbsp;
+                Overspent by: <strong style="color:#ffff88;">₹{{ summary.loss }}</strong>
+            </div>
+        </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+        <span id="emailAlertStatus" style="color:#ffff88; font-size:0.9em;"></span>
+        <button onclick="document.getElementById('overspendBanner').style.display='none'" style="
+            background:rgba(255,255,255,0.2); border:1px solid white; color:white;
+            padding:6px 14px; border-radius:6px; cursor:pointer; font-weight:bold;
+        ">✕ Dismiss</button>
+    </div>
+</div>
+<style>
+@keyframes pulseRed {
+    0%,100% { box-shadow: 0 4px 20px rgba(255,0,0,0.4); }
+    50%      { box-shadow: 0 4px 40px rgba(255,0,0,0.8); }
+}
+</style>
+<script>
+// Auto-send alert email when overspend is detected on page load
+(function() {
+    var statusEl = document.getElementById('emailAlertStatus');
+    statusEl.textContent = '\ud83d\udce7 Sending alert email...';
+    fetch('/alerts/send-email', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({type: 'alert'})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.limit_reached) {
+            statusEl.textContent = '\u26ab Maximum alerts sent (1 + 2 reminders). No more emails.';
+        } else if (data.success) {
+            var rem = data.remaining > 0 ? ' (' + data.remaining + ' reminder(s) left)' : ' (Final reminder sent)';
+            statusEl.textContent = '\u2705 Alert #' + data.count + ' sent to panditraushan84@gmail.com' + rem;
+        } else {
+            statusEl.textContent = '\u26a0\ufe0f Email: ' + data.message;
+        }
+    })
+    .catch(() => { statusEl.textContent = '\u26a0\ufe0f Email send failed'; });
+})();
+</script>
+{% endif %}
+
+<h1>💰 FinanceAI Dashboard</h1>
+
+<div class="main">
+
+<!-- LEFT -->
+<div class="content">
+
+    <!-- CARDS -->
+    <div class="cards">
+        <div class="card">
+            💰 Income
+            <h2>₹{{income}}</h2>
+        </div>
+
+        <div class="card">
+            💸 Expenses
+            <h2>₹{{summary.total_expense}}</h2>
+        </div>
+
+        <div class="card">
+            💎Savings
+            <h2>₹{{ summary.savings }}</h2>
+        </div>
+
+        <div class="card">
+            📈 Rate
+            <h2>{{summary.savings_rate}}%</h2>
+        </div>
+
+        <div class="card {% if summary.loss > 0 %}loss-card{% else %}loss-zero{% endif %}">
+            ⚠️ Loss
+            <h2 id="lossAmount">₹{{ summary.loss }}</h2>
+        </div>
+
+        <div class="card">
+            💳 Card 1
+            <h3 id="card1Available">₹{% if credit_cards and credit_cards.card_1 and credit_cards.card_1.available < 0 %}-{{ credit_cards.card_1.available | abs }}{% else %}{{ credit_cards.card_1.available if credit_cards and credit_cards.card_1 else 0 }}{% endif %}</h3>
+            <p id="card1Used" style="font-size:12px;">Used: ₹{{ credit_cards.card_1.used if credit_cards and credit_cards.card_1 else 0 }}</p>
+        </div>
+    </div>
+
+    <!-- GRAPHS -->
+    <div class="graphs">
+        <div class="graph-box">
+            <h3>&#127849; Expense Distribution</h3>
+            <div class="chart-wrap">
+                <canvas id="pieChart"></canvas>
+                <div class="no-data-msg" id="pieNoData" style="display:none;">&#128202; No expense data yet.<br>Add expenses to see the chart.</div>
+            </div>
+        </div>
+
+        <div class="graph-box">
+            <h3>&#128202; Category Breakdown</h3>
+            <div class="chart-wrap">
+                <canvas id="barChart"></canvas>
+                <div class="no-data-msg" id="barNoData" style="display:none;">&#128202; No expense data yet.<br>Add expenses to see the chart.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCORE -->
+    <div class="score-box">
+        {{summary.score}}
+    </div>
+
+    <!-- HEALTH -->
+    <div class="Your finance health">
+        {% if summary.score > 80 %}
+            <span class="good">🔥 Excellent Financial Health</span>
+        {% elif summary.score > 60 %}
+            <span class="avg">👍 Good Financial Health</span>
+        {% else %}
+            <span class="bad">⚠️ Needs Improvement</span>
+        {% endif %}
+    </div>
+
+    <!-- 🤖 AI BOX FIXED -->
+    <div class="ai-box">
+        <h2>🤖 AI Finance Advice</h2>
+        <p>{{ advice }}</p>
+    </div>
+
+</div>
+
+<!-- RIGHT SIDEBAR -->
+<div class="sidebar">
+
+    <h2>⚡ Features</h2>
+
+    <button class="feature-btn" onclick="openChatModal()">
+        💬 Chat with AI
+    </button>
+
+    <a href="/input">
+        <button class="feature-btn">
+            🔄 New Analysis
+        </button>
+    </a>
+
+    <button class="feature-btn" onclick="downloadReport()">
+        📊 Download Report
+    </button>
+    
+    <button class="feature-btn" onclick="openQuickAddModal()">➕ Quick Add Expense</button>
+
+    <a href="/add-expense">
+        <button class="feature-btn">📝 Detailed Add</button>
+    </a>
+
+    <a href="/features">
+        <button class="feature-btn" style="background: linear-gradient(135deg, #00ffd5, #00c9aa); margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            &#9889; Advanced Features
+        </button>
+    </a>
+
+    <a href="/langgraph">
+        <button class="feature-btn" style="background: linear-gradient(135deg, #7b2ff7, #4a00e0); margin-top: 10px;">
+            &#129302; LangGraph Agent
+        </button>
+    </a>
+
+    <a href="/fraud-detection">
+        <button class="feature-btn" style="background: linear-gradient(135deg, #ff4444, #cc0000); margin-top: 10px;">
+            &#128680; Fraud Detection
+        </button>
+    </a>
+
+    <a href="/afford">
+        <button class="feature-btn" style="background: linear-gradient(135deg, #f7971e, #ffd200); color:#0f2027; margin-top: 10px;">
+            &#129300; Can I Afford This?
+        </button>
+    </a>
+
+    <a href="/spending-behavior">
+        <button class="feature-btn" style="background: linear-gradient(135deg, #11998e, #38ef7d); color:#0f2027; margin-top: 10px;">
+            &#128200; Spending Behavior
+        </button>
+    </a>
+
+
+</div>
+
+</div>
+
+<!-- QUICK ADD EXPENSE MODAL -->
+<div id="quickAddModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeQuickAddModal()">&times;</button>
+        <h2>⚡ Quick Add Expense</h2>
+        <div id="modalAlert" class="modal-alert"></div>
+        <form id="quickAddForm" onsubmit="submitQuickAdd(event)">
+            <div class="form-group">
+                <label for="expenseAmount">Amount (₹)</label>
+                <input 
+                    type="number" 
+                    id="expenseAmount" 
+                    placeholder="Enter amount" 
+                    step="0.01"
+                    min="0"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="expenseCategory">Category</label>
+                <select id="expenseCategory" required>
+                    <option value="">Select Category</option>
+                    <option value="Food">🍔 Food</option>
+                    <option value="Transport">🚗 Transport</option>
+                    <option value="Entertainment">🎮 Entertainment</option>
+                    <option value="Healthcare">🏥 Healthcare</option>
+                    <option value="Shopping">🛍️ Shopping</option>
+                    <option value="Utilities">💡 Utilities</option>
+                    <option value="Rent">🏠 Rent</option>
+                    <option value="Education">📚 Education</option>
+                    <option value="Other">📌 Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="expenseDescription">Description (Optional)</label>
+                <input 
+                    type="text" 
+                    id="expenseDescription" 
+                    placeholder="e.g., Lunch with friends"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" required>
+                    <option value="savings">💰 Savings</option>
+                    <option value="card_1">💳 Credit Card 1</option>
+                </select>
+            </div>
+
+            <div class="modal-btn-group">
+                <button type="button" class="modal-btn modal-btn-cancel" onclick="closeQuickAddModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="modal-btn modal-btn-submit">
+                    Add Expense
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- CHAT WITH AI MODAL -->
+<div id="chatModal" class="modal">
+    <div class="chat-modal-content">
+        <div class="chat-header">
+            <h2>💬 Chat with AI Financial Advisor</h2>
+            <button class="modal-close" onclick="closeChatModal()">&times;</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-message ai">
+                👋 Hello! I'm your AI Financial Advisor. Ask me anything about your finances, budgeting, savings, or investment strategies!
+            </div>
+        </div>
+        <div class="chat-footer">
+            <input 
+                type="text" 
+                id="chatInput" 
+                class="chat-input" 
+                placeholder="Ask me about your finances..."
+                onkeypress="if(event.key==='Enter') sendChatMessage()"
+            >
+            <button class="chat-send-btn" onclick="sendChatMessage()">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openQuickAddModal() {
+    const modal = document.getElementById("quickAddModal");
+    modal.style.display = "flex";
+    modal.style.justifyContent = "center";
+    modal.style.alignItems = "center";
+    document.getElementById("expenseAmount").focus();
+}
+
+function closeQuickAddModal() {
+    document.getElementById("quickAddModal").style.display = "none";
+    document.getElementById("quickAddForm").reset();
+    document.getElementById("modalAlert").innerHTML = "";
+    document.getElementById("modalAlert").className = "modal-alert";
+}
+
+function submitQuickAdd(event) {
+    event.preventDefault();
+    
+    const amount = document.getElementById("expenseAmount").value;
+    const category = document.getElementById("expenseCategory").value;
+    const description = document.getElementById("expenseDescription").value;
+    const paymentMethod = document.getElementById("paymentMethod").value;
+    
+    if (!amount || !category) {
+        showModalAlert("Please fill in all required fields", "error");
+        return;
+    }
+
+    // Send data to backend
+    fetch('/add-quick-expense', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            amount: parseFloat(amount),
+            category: category,
+            description: description || category,
+            paymentMethod: paymentMethod
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showModalAlert("✅ Expense added successfully!", "success");
+            setTimeout(() => {
+                // Update dashboard without page reload
+                updateDashboard();
+                closeQuickAddModal();
+            }, 1000);
+        } else {
+            showModalAlert("❌ Error: " + (data.message || "Failed to add expense"), "error");
+        }
+    })
+    .catch(error => {
+        showModalAlert("❌ Error: " + error.message, "error");
+    });
+}
+
+function updateDashboard() {
+    // Fetch updated data from backend
+    fetch('/get-dashboard-data', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update cards
+            document.querySelector('.card:nth-child(1) h2').textContent = '₹' + data.income;
+            document.querySelector('.card:nth-child(2) h2').textContent = '₹' + data.total_expense;
+            document.querySelector('.card:nth-child(3) h2').textContent = '₹' + data.savings;
+            document.querySelector('.card:nth-child(4) h2').textContent = data.savings_rate + '%';
+            
+            // Update loss card
+            const lossCard = document.querySelector('.card:nth-child(5)');
+            document.getElementById('lossAmount').textContent = '\u20b9' + data.loss;
+            if (data.loss > 0) {
+                lossCard.classList.add('loss-card');
+                lossCard.classList.remove('loss-zero');
+                // Show/update overspend banner
+                let banner = document.getElementById('overspendBanner');
+                if (!banner) {
+                    banner = document.createElement('div');
+                    banner.id = 'overspendBanner';
+                    banner.style.cssText = 'background:linear-gradient(135deg,rgba(255,30,30,0.95),rgba(180,0,0,0.95));border-bottom:3px solid #ff4444;padding:16px 30px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 4px 20px rgba(255,0,0,0.4);position:relative;z-index:999;';
+                    document.body.insertBefore(banner, document.body.firstChild);
+                }
+                banner.style.display = 'flex';
+                banner.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <span style="font-size:2em;">&#128680;</span>
+                        <div>
+                            <div style="font-size:1.2em;font-weight:bold;color:white;">OVERSPENDING ALERT &mdash; Expenses exceed your salary!</div>
+                            <div style="color:#ffcccc;font-size:0.95em;">
+                                Income: <strong>&#8377;${data.income}</strong> &nbsp;|&nbsp;
+                                Expenses: <strong>&#8377;${data.total_expense}</strong> &nbsp;|&nbsp;
+                                Overspent by: <strong style="color:#ffff88;">&#8377;${data.loss}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <span id="emailAlertStatus" style="color:#ffff88;font-size:0.9em;">&#128231; Sending alert...</span>
+                        <button onclick="document.getElementById('overspendBanner').style.display='none'" style="background:rgba(255,255,255,0.2);border:1px solid white;color:white;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">&#x2715; Dismiss</button>
+                    </div>`;
+                fetch('/alerts/send-email', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({type: 'alert'})
+                }).then(r => r.json()).then(d => {
+                    const s = document.getElementById('emailAlertStatus');
+                    if (!s) return;
+                    if (d.limit_reached) {
+                        s.textContent = '\u26ab Max alerts reached (1 + 2 reminders sent)';
+                    } else if (d.success) {
+                        var rem = d.remaining > 0 ? ' (' + d.remaining + ' reminder(s) left)' : ' (Final reminder)';
+                        s.textContent = '\u2705 Alert #' + d.count + ' sent' + rem;
+                    } else {
+                        s.textContent = '\u26a0\ufe0f ' + d.message;
+                    }
+                });
+            } else {
+                lossCard.classList.remove('loss-card');
+                lossCard.classList.add('loss-zero');
+                const banner = document.getElementById('overspendBanner');
+                if (banner) banner.style.display = 'none';
+            }
+            
+            // Update score
+            document.querySelector('.score-box').textContent = data.score;
+            
+            // Update health status
+            const healthDiv = document.querySelector('.Your.finance.health');
+            let healthHTML = '';
+            if (data.score > 80) {
+                healthHTML = '<span class="good">🔥 Excellent Financial Health</span>';
+            } else if (data.score > 60) {
+                healthHTML = '<span class="avg">👍 Good Financial Health</span>';
+            } else {
+                healthHTML = '<span class="bad">⚠️ Needs Improvement</span>';
+            }
+            healthDiv.innerHTML = healthHTML;
+
+            // Update credit cards display
+            if (data.credit_cards && data.credit_cards.card_1) {
+                const card1Avail = data.credit_cards.card_1.available;
+                const card1Used = data.credit_cards.card_1.used;
+                document.getElementById('card1Available').textContent = (card1Avail < 0 ? '-₹' + Math.abs(card1Avail) : '₹' + card1Avail);
+                document.getElementById('card1Used').textContent = 'Used: ₹' + card1Used;
+            }
+            
+            // Update charts only when live data has expenses
+            if (data.expenses && Object.keys(data.expenses).length > 0 &&
+                Object.values(data.expenses).some(v => v > 0)) {
+                updateCharts(data.expenses);
+            }
+        }
+    })
+    .catch(error => console.error('Error updating dashboard:', error));
+}
+
+function updateCharts(expenses) {
+    if (window.pieChartInstance) window.pieChartInstance.destroy();
+    if (window.barChartInstance) window.barChartInstance.destroy();
+
+    const allLabels = Object.keys(expenses);
+    const allValues = Object.values(expenses);
+
+    // Filter out zero-value categories
+    const labels = allLabels.filter((_, i) => allValues[i] > 0);
+    const values = allValues.filter(v => v > 0);
+    const hasData = values.length > 0;
+
+    const pieCanvas = document.getElementById("pieChart");
+    const barCanvas = document.getElementById("barChart");
+    const pieNoData = document.getElementById("pieNoData");
+    const barNoData = document.getElementById("barNoData");
+
+    if (!hasData) {
+        pieCanvas.style.display = "none";
+        barCanvas.style.display = "none";
+        if (pieNoData) pieNoData.style.display = "flex";
+        if (barNoData) barNoData.style.display = "flex";
+        return;
+    }
+
+    pieCanvas.style.display = "";
+    barCanvas.style.display = "";
+    if (pieNoData) pieNoData.style.display = "none";
+    if (barNoData) barNoData.style.display = "none";
+
+    const CHART_COLORS = [
+        "#ff6384","#36a2eb","#ffce56","#4bc0c0",
+        "#9966ff","#ff9f40","#00ffcc","#ff4444","#aaaaaa"
+    ];
+
+    window.pieChartInstance = new Chart(pieCanvas, {
+        type: "doughnut",
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: CHART_COLORS,
+                borderColor: "rgba(255,255,255,0.15)",
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: { color: "#e0e0e0", padding: 12, font: { size: 12 } }
+                },
+                tooltip: {
+                    callbacks: { label: ctx => ` ${ctx.label}: \u20b9${ctx.parsed.toLocaleString()}` }
+                }
+            }
+        }
+    });
+
+    window.barChartInstance = new Chart(barCanvas, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Expenses (\u20b9)",
+                data: values,
+                backgroundColor: CHART_COLORS,
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: { label: ctx => ` \u20b9${ctx.parsed.y.toLocaleString()}` }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#e0e0e0", font: { size: 11 } },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                },
+                y: {
+                    ticks: { color: "#e0e0e0", callback: v => "\u20b9" + v.toLocaleString() },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                }
+            }
+        }
+    });
+}
+
+// CHAT FUNCTIONS
+function openChatModal() {
+    const modal = document.getElementById("chatModal");
+    modal.style.display = "flex";
+    modal.style.justifyContent = "center";
+    modal.style.alignItems = "center";
+    document.getElementById("chatInput").focus();
+}
+
+function closeChatModal() {
+    document.getElementById("chatModal").style.display = "none";
+}
+
+function sendChatMessage() {
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message to chat
+    const chatBody = document.getElementById("chatBody");
+    const userMsg = document.createElement("div");
+    userMsg.className = "chat-message user";
+    userMsg.textContent = message;
+    chatBody.appendChild(userMsg);
+    input.value = "";
+    
+    // Scroll to bottom
+    chatBody.scrollTop = chatBody.scrollHeight;
+    
+    // Add loading indicator
+    const loadingMsg = document.createElement("div");
+    loadingMsg.className = "chat-message ai";
+    loadingMsg.innerHTML = '<span class="spinner"></span> Thinking...';
+    chatBody.appendChild(loadingMsg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    
+    // Send to backend
+    fetch('/chat/message', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Remove loading indicator
+        chatBody.removeChild(loadingMsg);
+        
+        // Add AI response
+        const aiMsg = document.createElement("div");
+        aiMsg.className = "chat-message ai";
+        if (data.success) {
+            aiMsg.textContent = data.response;
+        } else {
+            aiMsg.textContent = "⚠️ Error: " + (data.error || "Could not process your message. Please try again.");
+        }
+        chatBody.appendChild(aiMsg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    })
+    .catch(error => {
+        console.error('Chat error:', error);
+        chatBody.removeChild(loadingMsg);
+        const errorMsg = document.createElement("div");
+        errorMsg.className = "chat-message ai";
+        errorMsg.textContent = "⚠️ Error: Could not reach AI. Please check your connection and try again.";
+        chatBody.appendChild(errorMsg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    });
+}
+
+// DOWNLOAD REPORT FUNCTION
+function downloadReport() {
+    fetch('/download-report', {
+        method: 'GET'
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.blob();
+        }
+        throw new Error('Network response was not ok');
+    })
+    .then(blob => {
+        // Create blob link to download
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'finance-report-' + new Date().toISOString().split('T')[0] + '.pdf';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    })
+    .catch(error => {
+        console.error('Download error:', error);
+        alert('❌ Error downloading report. Please try again.');
+    });
+}
+
+function showModalAlert(message, type) {
+    const alert = document.getElementById("modalAlert");
+    alert.innerHTML = message;
+    alert.className = "modal-alert " + type;
+}
+
+// Close modals when clicking outside of them
+window.onclick = function(event) {
+    const quickAddModal = document.getElementById("quickAddModal");
+    const chatModal = document.getElementById("chatModal");
+    
+    if (event.target == quickAddModal) {
+        closeQuickAddModal();
+    }
+    if (event.target == chatModal) {
+        closeChatModal();
+    }
+}
+
+// Auto-refresh dashboard every 5 seconds when modal is closed
+let refreshInterval = null;
+
+function startAutoRefresh() {
+    if (!refreshInterval) {
+        refreshInterval = setInterval(() => {
+            // Only refresh if no modal is open
+            const quickAddModal = document.getElementById("quickAddModal");
+            const chatModal = document.getElementById("chatModal");
+            if (quickAddModal.style.display !== "flex" && chatModal.style.display !== "flex") {
+                updateDashboard();
+            }
+        }, 5000); // Refresh every 5 seconds
+    }
+}
+
+// Start auto-refresh when page loads
+window.addEventListener('load', startAutoRefresh);
+
+// Initial chart render using server-side Jinja2 data
+document.addEventListener('DOMContentLoaded', function() {
+    const allLabels = {{ expenses.keys()|list | tojson }};
+    const allValues = {{ expenses.values()|list | tojson }};
+
+    const labels = allLabels.filter((_, i) => allValues[i] > 0);
+    const values = allValues.filter(v => v > 0);
+
+    const CHART_COLORS = [
+        "#ff6384","#36a2eb","#ffce56","#4bc0c0",
+        "#9966ff","#ff9f40","#00ffcc","#ff4444","#aaaaaa"
+    ];
+
+    if (labels.length === 0) {
+        document.getElementById("pieChart").style.display = "none";
+        document.getElementById("barChart").style.display = "none";
+        document.getElementById("pieNoData").style.display = "flex";
+        document.getElementById("barNoData").style.display = "flex";
+        return;
+    }
+
+    window.pieChartInstance = new Chart(document.getElementById("pieChart"), {
+        type: "doughnut",
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: CHART_COLORS,
+                borderColor: "rgba(255,255,255,0.15)",
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: { color: "#e0e0e0", padding: 12, font: { size: 12 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` ${ctx.label}: \u20b9${ctx.parsed.toLocaleString()}`
+                    }
+                }
+            }
+        }
+    });
+
+    window.barChartInstance = new Chart(document.getElementById("barChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Expenses (\u20b9)",
+                data: values,
+                backgroundColor: CHART_COLORS,
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` \u20b9${ctx.parsed.y.toLocaleString()}`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#e0e0e0", font: { size: 11 } },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                },
+                y: {
+                    ticks: {
+                        color: "#e0e0e0",
+                        callback: v => "\u20b9" + v.toLocaleString()
+                    },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                }
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>

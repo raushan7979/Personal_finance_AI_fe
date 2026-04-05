@@ -1,0 +1,219 @@
+/* ================= GLOBAL ================= */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    text-align: center;
+}
+
+/* ================= HERO (HOME) ================= */
+.hero {
+    padding: 50px 20px;
+}
+
+.logo h1 {
+    font-size: 40px;
+    color: #00ffd5;
+}
+
+.logo p {
+    color: #ccc;
+}
+
+.hero-content {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: 50px;
+    flex-wrap: wrap;
+}
+
+.left {
+    max-width: 400px;
+    text-align: left;
+}
+
+.right .card {
+    background: rgba(255,255,255,0.08);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0,255,200,0.2);
+}
+
+/* ================= BUTTON ================= */
+.btn {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #00ffd5;
+    color: black;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #00c9aa;
+    transform: scale(1.05);
+}
+
+/* ================= CONTAINER ================= */
+.container {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 30px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,255,200,0.2);
+}
+
+/* ================= GRID (INPUT PAGE) ================= */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 20px;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ================= INPUT ================= */
+input {
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    outline: none;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.3);  /* DARK FIX */
+    color: white;
+    font-size: 14px;
+    backdrop-filter: blur(8px);
+    transition: 0.3s;
+}
+
+input::placeholder {
+    color: #aaa;
+}
+
+input:focus {
+    border: 1px solid #00ffd5;
+    box-shadow: 0 0 12px rgba(0,255,213,0.6);
+    transform: scale(1.02);
+}
+
+/* ================= DASHBOARD CARDS ================= */
+.cards {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin: 30px 10px;
+    gap: 20px;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    border-radius: 15px;
+    width: 200px;
+    box-shadow: 0 0 20px rgba(0,255,200,0.2);
+}
+
+.card h2 {
+    margin-top: 10px;
+}
+
+/* ================= GRAPHS ================= */
+.graphs {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin: 30px;
+    gap: 20px;
+}
+
+.graph-box {
+    width: 45%;
+    min-width: 300px;
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,255,200,0.2);
+}
+
+canvas {
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+/* ================= SCORE ================= */
+.score-box {
+    margin: 30px auto;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 8px solid #00ffd5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    box-shadow: 0 0 30px #00ffd5;
+}
+
+/* ================= AI BOX ================= */
+.ai-box {
+    margin: 20px auto;
+    padding: 20px;
+    max-width: 600px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,255,200,0.2);
+    text-align: left;
+}
+
+.ai-box h2 {
+    color: #00ffd5;
+}
+
+/* ================= CSV UPLOAD ================= */
+input[type="file"] {
+    margin-top: 20px;
+    background: transparent;
+    border: none;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .left {
+        text-align: center;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .graphs {
+        flex-direction: column;
+    }
+
+    .graph-box {
+        width: 90%;
+    }
+
+    .cards {
+        flex-direction: column;
+        align-items: center;
+    }
+}

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Enter Your Financial Data</title>
+
+<style>
+
+/* ================= GLOBAL ================= */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    overflow-x: hidden;
+}
+
+/* ================= ANIMATED BACKGROUND ================= */
+body::before {
+    content: "";
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(0,255,213,0.08) 10%, transparent 10%);
+    background-size: 40px 40px;
+    animation: moveBg 15s linear infinite;
+    z-index: -2;
+}
+
+@keyframes moveBg {
+    from { transform: translate(0,0); }
+    to { transform: translate(-150px,-150px); }
+}
+
+/* ================= FLOATING GLOW ================= */
+body::after {
+    content: "";
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    background: #00ffd5;
+    filter: blur(150px);
+    opacity: 0.2;
+    top: 20%;
+    left: 10%;
+    animation: floatGlow 6s ease-in-out infinite alternate;
+    z-index: -1;
+}
+
+@keyframes floatGlow {
+    from { transform: translateY(0px); }
+    to { transform: translateY(80px); }
+}
+
+/* ================= CONTAINER ================= */
+.container {
+    width: 100%;
+    padding: 50px 100px;
+    box-sizing: border-box;
+    animation: fadeIn 1s ease;
+}
+
+/* ================= TITLE ================= */
+.container h2 {
+    text-align: center;
+    color: #00ffd5;
+    margin-bottom: 50px;
+    font-size: 34px;
+    letter-spacing: 2px;
+    animation: slideDown 1s ease;
+}
+
+/* ================= GRID ================= */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+}
+
+/* ================= COLUMN ================= */
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    animation: fadeUp 1s ease;
+}
+
+/* ================= INPUT ================= */
+input {
+    padding: 15px;
+    height: 50px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    color: white;
+    font-size: 14px;
+    transition: all 0.35s ease;
+}
+
+input:hover {
+    box-shadow: 0 0 12px rgba(0,255,213,0.4);
+}
+
+input:focus {
+    border: 1px solid #00ffd5;
+    box-shadow: 0 0 20px #00ffd5;
+    transform: scale(1.05);
+}
+
+input::placeholder {
+    color: #bbb;
+}
+
+/* ================= BUTTON ================= */
+.btn {
+    margin-top: 50px;
+    padding: 16px 40px;
+    background: linear-gradient(45deg, #00ffd5, #00c9aa);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: bold;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    transition: 0.4s;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: -100%;
+    top: 0;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 25px #00ffd5;
+}
+
+/* ================= CSV ================= */
+.upload-box {
+    margin-top: 70px;
+    text-align: center;
+    animation: fadeIn 1.5s ease;
+}
+
+.upload-box h3 {
+    color: #00ffd5;
+    margin-bottom: 15px;
+}
+
+/* ================= FILE INPUT ================= */
+input[type="file"] {
+    margin-top: 15px;
+    border: none;
+    background: transparent;
+    color: white;
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeUp {
+    from { transform: translateY(50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>💰 Enter Your Financial Data</h2>
+
+    <form action="/dashboard" method="POST">
+
+        <div class="grid">
+
+            <!-- LEFT -->
+            <div class="column">
+                <input type="number" name="income" placeholder="💵 Income" required>
+                <input type="number" name="rent" placeholder="🏠 Rent">
+                <input type="number" name="food" placeholder="🍔 Food">
+                <input type="number" name="transport" placeholder="🚗 Transport">
+                <input type="number" name="shopping" placeholder="🛍 Shopping">
+            </div>
+
+            <!-- RIGHT -->
+            <div class="column">
+                <input type="number" name="entertainment" placeholder="🎮 Entertainment">
+                <input type="number" name="emi" placeholder="💳 EMI">
+                <input type="number" name="utilities" placeholder="💡 Utilities">
+                <input type="number" name="healthcare" placeholder="🏥 Healthcare">
+                <input type="number" name="others" placeholder="📦 Others">
+            </div>
+
+        </div>
+
+        <button class="btn">🚀 Analyze My Finances</button>
+
+    </form>
+
+    <div class="upload-box">
+        <h3>📂 Upload CSV File</h3>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".csv" required>
+            <br><br>
+            <button class="btn">Upload CSV</button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>
